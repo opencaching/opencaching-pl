@@ -171,7 +171,7 @@ class BadgesAdminService
         foreach ($names as $level => $name) {
             $trimmed = trim((string) $name);
             if (mb_strlen($trimmed) > 30) {
-                throw new RuntimeException('badge_level_name_too_long', 400);
+                throw new RuntimeException('form_error_field_too_long', 400);
             }
             $this->repository->saveLevelName($badgeId, (int) $level, $trimmed);
         }

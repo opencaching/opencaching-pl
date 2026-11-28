@@ -6,6 +6,8 @@ use src\Utils\Uri\SimpleRouter;
         <?= tr('mnu_badgeCategories'); ?>
     </div>
 
+    <?php $view->callChunk('flashMessages'); ?>
+
     <form method="get" action="<?= SimpleRouter::getLink('Admin.BadgeCategoriesAdmin'); ?>" class="w-100 d-flex flex-column mb-15">
         <div class="mb-10 d-flex align-items-center">
             <label for="cat_id" class="w-25 flex-shrink-0 mr-10">ID</label>

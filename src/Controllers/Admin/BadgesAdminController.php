@@ -8,6 +8,7 @@ use src\Models\Badges\BadgeImageUploadModel;
 use src\Models\Badges\BadgeLevelImageUploadModel;
 use src\Models\ChunkModels\PaginationModel;
 use src\Services\Badges\BadgesAdminService;
+use src\Utils\Flash\FlashMessage;
 use src\Utils\FileSystem\FileUploadMgr;
 use src\Utils\Img\OcImage;
 use src\Utils\Uri\HttpCode;
@@ -266,18 +267,16 @@ class BadgesAdminController extends ViewBaseController
 
 
 
-        $message = null;
-        $error = null;
-        if (isset($_GET['msg']) && $_GET['msg'] === 'saved') {
-            $message = tr('changes_saved');
+        $message = FlashMessage::get('success');
+        $error = FlashMessage::get('error');
+        if ($message !== null) {
+            FlashMessage::clear('success');
         }
-        if (isset($_GET['err'])) {
-            $errKey = (string) $_GET['err'];
-            if ($errKey === 'badge_level_name_too_long') {
-                $error = tr('badge_level_name_too_long') . ' ' . tr('max_n_characters', [30]);
-            } else {
-                $error = tr($errKey);
-            }
+        if ($error !== null) {
+            FlashMessage::clear('error');
+        }
+        if ($message === null) {
+            $message = null;
         }
 
         $this->view->setVar('badge', $badge);
@@ -326,10 +325,13 @@ class BadgesAdminController extends ViewBaseController
                 $this->service->saveLevelNames($postId > 0 ? $postId : $id, $levelNames);
             }
             $targetId = $postId > 0 ? $postId : $id;
-            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $targetId) . '?msg=saved');
+            FlashMessage::set('success', tr('changes_saved'));
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $targetId));
         } catch (\RuntimeException $e) {
             $targetId = $postId > 0 ? $postId : $id;
-            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $targetId) . '?msg=error&err=' . urlencode($e->getMessage()));
+            FlashMessage::set('error', $e->getMessage());
+            FlashMessage::set('form_field_error', ['name' => $e->getMessage()]);
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $targetId));
         }
     }
 }

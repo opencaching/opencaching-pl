@@ -1864,6 +1864,13 @@ And this file is the first step towards that. */
 .bold {
   font-weight: bold; }
 
+.form-field-error {
+  width: 100%;
+  color: #d9534f;
+  font-size: 12px;
+  font-weight: bold;
+  margin: 5px 0; }
+
 .align-baseline {
   vertical-align: baseline; }
 

@@ -6,6 +6,7 @@ use src\Controllers\Core\ViewBaseController;
 use src\Enums\BadgeCategorySortEnum;
 use src\Models\ChunkModels\PaginationModel;
 use src\Services\Badges\BadgeCategoriesAdminService;
+use src\Utils\Flash\FlashMessage;
 use src\Utils\Uri\HttpCode;
 use src\Utils\Uri\SimpleRouter;
 
@@ -63,57 +64,79 @@ class BadgeCategoriesAdminController extends ViewBaseController
         $this->view->buildView();
     }
 
+    /**
+     * @param $id
+     * @return void
+     */
     public function edit($id = null)
     {
         $id = (int) $id;
 
+        if ($id <= 0) {
+            $this->flash('error', 'invalid_id');
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgeCategoriesAdmin'));
+            return;
+        }
+
         $category = $this->service->getCategory($id);
 
-        $message = null;
-        $error = null;
-        if (isset($_GET['msg']) && $_GET['msg'] === 'saved') {
-            $message = tr('changes_saved');
-        }
-        if (isset($_GET['err'])) {
-            $error = tr((string) $_GET['err']);
+        if (! is_array($category)) {
+            $this->flash('error', 'category_not_found');
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgeCategoriesAdmin'));
+            return;
         }
 
         $this->view->setVar('category', $category);
-        $this->view->setVar('message', $message);
-        $this->view->setVar('error', $error);
         $this->view->setTemplate('admin/badges/categoryEdit');
         $this->view->buildView();
     }
 
+    /**
+     * @param $id
+     * @return void
+     */
     public function save($id = null)
     {
         $id = (int) $id;
 
-        try {
-            $this->requireOcteamPost();
-        } catch (\RuntimeException $e) {
-            $this->view->redirect(SimpleRouter::getLink('Admin.BadgeCategoriesAdmin', 'edit', $id) . '?msg=error&err=octeam_access_required');
+        if ($id <= 0) {
+            $this->flash('error', 'invalid_id');
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgeCategoriesAdmin'));
             return;
         }
 
-        $postId = isset($_POST['id']) ? (int) $_POST['id'] : $id;
+        try {
+            $this->requireOcteamPost();
+        } catch (\RuntimeException $e) {
+            $this->flash('error', 'octeam_access_required');
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgeCategoriesAdmin', 'edit', $id));
+            return;
+        }
+
         $name = isset($_POST['name']) ? trim((string) $_POST['name']) : '';
         $sequence = isset($_POST['sequence']) ? (int) $_POST['sequence'] : 0;
         $active = isset($_POST['active']) ? 1 : 0;
         $sortDesc = isset($_POST['sort_desc']) ? 1 : 0;
 
-        try {
-            $this->service->saveCategory($postId > 0 ? $postId : $id, [
-                'name' => $name,
-                'sequence' => $sequence,
-                'active' => $active,
-                'sort_desc' => $sortDesc,
-            ]);
-            $targetId = $postId > 0 ? $postId : $id;
-            $this->view->redirect(SimpleRouter::getLink('Admin.BadgeCategoriesAdmin', 'edit', $targetId) . '?msg=saved');
-        } catch (\RuntimeException $e) {
-            $targetId = $postId > 0 ? $postId : $id;
-            $this->view->redirect(SimpleRouter::getLink('Admin.BadgeCategoriesAdmin', 'edit', $targetId) . '?msg=error&err=' . urlencode($e->getMessage()));
+        $result = $this->service->saveCategory($id, [
+            'name' => $name,
+            'sequence' => $sequence,
+            'active' => $active,
+            'sort_desc' => $sortDesc,
+        ]);
+
+        if (! empty($result['errors'])) {
+            $fieldErrors = [];
+            foreach ($result['errors'] as $field => $key) {
+                $fieldErrors[$field] = tr($key);
+            }
+            $this->flash('error', tr('form_save_error'));
+            $this->flash('form_field_error', $fieldErrors);
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgeCategoriesAdmin', 'edit', $id));
+            return;
         }
+
+        $this->flash('success', tr('changes_saved'));
+        $this->view->redirect(SimpleRouter::getLink('Admin.BadgeCategoriesAdmin', 'edit', $id));
     }
 }

@@ -162,7 +162,20 @@ allows it. `src/` also contains helper directories `Enums`, `Libs`, `Utils`.
 - Use data attributes (`data-*`) to pass server-side values to the frontend,
   not inline scripts.
 
+## Flash messages
+
+- Use `src\Utils\Flash\FlashMessage` for user-facing messages (success/error/warning).
+- `FlashMessage::set($type, $message)` accepts `string|array`; strings are
+  normalised to a single-element array, so messages are always arrays.
+- `FlashMessage::get($type)` is read-and-clear: it returns the message(s) and
+  removes them from the session.
+- Render messages with the `flashMessages` chunk (success/error/warning).
+- Field-level errors use the `form_field_error` key (array of `field => message`)
+  and are rendered next to the relevant form field.
+- Controllers should only call `FlashMessage::set()` and redirect (PRG); rendering
+  is done by the chunk.
+
 ## Documentation
 
 - Every new method in new code must have a PHPDoc/docblock describing its purpose,
-  parameters and return value.
+  parameters and return value (including `@param` and `@return`).
