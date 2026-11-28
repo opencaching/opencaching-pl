@@ -40,7 +40,11 @@ class GeoCode
         }
 
         $input = urlencode($place);
-        $url = "https://api.openrouteservice.org/geocode/search?text={$input}";
+
+        // OpenRouteService deprecated api.openrouteservice.org/geocode
+        // https://ask.openrouteservice.org/t/deprecating-api-openrouteservice-org-in-favour-of-api-heigit-org/7912
+        // https://playground.heigit.org/#/api-docs/pelias/v1/search/get
+        $url = "https://api.heigit.org/pelias/v1/search?text={$input}";
 
         $options = [
             'http' => [
@@ -63,10 +67,15 @@ class GeoCode
 
         $resp = json_decode($data);
 
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            Debug::errorLog('Invalid JSON response from ' . $url . ' ' . json_last_error_msg());
+            throw new Exception('Invalid JSON response from OpenRouteService');
+        }
+
         if(isset($resp->error)) {
             $error = " ".$resp->error;
-            Debug::errorLog('Problem with fetching data from ' . $url . $error);
-            throw new Exception('Problem with fetching data from OpenRouteService'.$error);
+            Debug::errorLog('Problem with fetching data from ' . $url .' '. $error);
+            throw new Exception('Problem with fetching data from OpenRouteService');
         }
 
         // response
