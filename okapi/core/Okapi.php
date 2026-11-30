@@ -23,8 +23,8 @@ class Okapi
     public static $server;
 
     /* These two get replaced in automatically deployed packages. */
-    private static $version_number = 2031;
-    private static $git_revision = '1e7755dd73414a61639a1bdfce6d07ad9f6a07a5';
+    private static $version_number = 2035;
+    private static $git_revision = '2605b6cfe8c6aa571d05edfb6dca5e70acbdd977';
 
     private static $okapi_vars = null;
 
