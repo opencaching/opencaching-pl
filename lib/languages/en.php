@@ -2806,6 +2806,13 @@ $translations = [
     'sequence_out_of_range' => 'Value must be between 0 and 1000.',
 
     'max_n_characters' => '(max %d characters)',
+    'badge_not_obtainable' => 'This badge is no longer obtainable.',
+    'long_name' => 'Long name',
+    'visible_in_map' => 'Visible in map',
+    'display_restricted' => 'Display restricted',
+    'is_obtainable' => 'Obtainable',
+    'show_positions_list' => 'Show positions list',
+    'show_positions_map' => 'Show positions map',
     'no_category' => 'NO CATEGORY',
     'category_label' => 'Category',
     'default_image' => 'Default image',

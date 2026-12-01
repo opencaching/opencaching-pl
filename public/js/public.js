@@ -433,6 +433,7 @@
   var BadgeGainersComponent = class {
     constructor(root = document) {
       this.badgeId = null;
+      this.currentUserId = null;
       this.perPage = 20;
       this.root = root;
     }
@@ -449,9 +450,41 @@
       if (Number.isNaN(this.badgeId)) {
         return;
       }
+      const currentUserIdAttr = rootEl.getAttribute("data-current-user-id");
+      if (currentUserIdAttr) {
+        const parsed = parseInt(currentUserIdAttr, 10);
+        if (!Number.isNaN(parsed)) {
+          this.currentUserId = parsed;
+        }
+      }
+      const defaultLevelAttr = rootEl.getAttribute("data-default-level");
+      let defaultLevel = null;
+      if (defaultLevelAttr !== null) {
+        const parsed = parseInt(defaultLevelAttr, 10);
+        if (!Number.isNaN(parsed)) {
+          defaultLevel = parsed;
+        }
+      }
+      if (defaultLevel === null) {
+        const firstRow = this.root.querySelector(".badge-level-row");
+        if (firstRow) {
+          const lvlAttr = firstRow.getAttribute("data-level");
+          if (lvlAttr !== null) {
+            const parsed = parseInt(lvlAttr, 10);
+            if (!Number.isNaN(parsed)) {
+              defaultLevel = parsed;
+            }
+          }
+        }
+      }
+      if (defaultLevel !== null) {
+        void this.loadGainers(defaultLevel, 1);
+      }
       const rows = this.root.querySelectorAll(".badge-level-row");
       rows.forEach((row) => {
         row.addEventListener("click", () => {
+          rows.forEach((r) => r.classList.remove("badge-level-row-selected"));
+          row.classList.add("badge-level-row-selected");
           const levelAttr = row.getAttribute("data-level");
           if (levelAttr === null) {
             return;
@@ -473,7 +506,8 @@
     renderUsers(users) {
       let html = "";
       for (const u of users) {
-        html += "<tr>";
+        const rowClass = this.currentUserId !== null && u.userId === this.currentUserId ? ' class="bold"' : "";
+        html += "<tr" + rowClass + ">";
         html += '<td><a href="/viewprofile.php?userid=' + u.userId + '" target="_blank">' + this.escapeHtml(u.username) + "</a></td>";
         html += '<td class="text-center">' + u.currVal + "</td>";
         html += "<td>" + this.escapeHtml(u.levelDate) + "</td>";

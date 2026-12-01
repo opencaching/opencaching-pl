@@ -6,6 +6,7 @@ namespace src\Services\Badges;
 
 use src\Models\Badges\BadgePositionsRepository;
 use src\Models\Badges\BadgesRepository;
+use src\Models\OcConfig\OcConfig;
 
 /**
  * Business logic for badge positions list.
@@ -100,5 +101,41 @@ class BadgePositionsService
             $userId,
             $foundFilter
         );
+    }
+
+    /**
+     * Prepare map data (bounds + cache id file) for a badge.
+     *
+     * @return array{hash:string,bbox:string}|null
+     */
+    public function prepareMapData(string $belongingQuery): ?array
+    {
+        $bounds = $this->repository->findBadgePositionBounds($belongingQuery);
+        if ($bounds === null || ! is_array($bounds) || ($bounds['minlatitude'] ?? null) === null) {
+            return null;
+        }
+
+        $ids = $this->repository->findBadgePositionIds($belongingQuery);
+
+        $hash = uniqid();
+        $dir = OcConfig::getDynFilesPath() . '/';
+        if (! is_dir($dir)) {
+            @mkdir($dir, 0777, true);
+        }
+        $path = $dir . $hash;
+        $f = fopen($path, 'w');
+        if ($f) {
+            foreach ($ids as $id) {
+                fprintf($f, "%s\n", $id);
+            }
+            fclose($f);
+        }
+
+        $bbox = $bounds['minlongitude'] . '|' . $bounds['minlatitude'] . '|' . $bounds['maxlongitude'] . '|' . $bounds['maxlatitude'];
+
+        return [
+            'hash' => $hash,
+            'bbox' => $bbox,
+        ];
     }
 }

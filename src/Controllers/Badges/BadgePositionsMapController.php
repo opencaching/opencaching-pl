@@ -6,10 +6,7 @@ namespace src\Controllers\Badges;
 
 use src\Controllers\Core\ViewBaseController;
 use src\Controllers\MainMapController;
-use src\Enums\CacheStatusEnum;
-use src\Models\OcConfig\OcConfig;
 use src\Services\Badges\BadgePositionsService;
-use src\Utils\Database\OcDb;
 use src\Utils\Uri\SimpleRouter;
 
 /**
@@ -26,11 +23,22 @@ class BadgePositionsMapController extends ViewBaseController
         $this->service = new BadgePositionsService();
     }
 
+    /**
+     * Check if an action is callable from the router.
+     *
+     * @param string $actionName Action name.
+     * @return bool
+     */
     public function isCallableFromRouter(string $actionName): bool
     {
         return in_array($actionName, ['index'], true);
     }
 
+    /**
+     * Show map of badge positions.
+     *
+     * @param int|null $badgeId Badge id.
+     */
     public function index($badgeId = null)
     {
         if ($badgeId === null) {
@@ -61,55 +69,16 @@ class BadgePositionsMapController extends ViewBaseController
             return;
         }
 
-        $blockedStatus = CacheStatusEnum::BLOCKED_BY_OC_TEAM->value;
-        $db = OcDb::instance();
-
-        $borderQuery = 'SELECT MAX(c.longitude) AS maxlongitude, MAX(c.latitude) AS maxlatitude,
-                               MIN(c.longitude) AS minlongitude, MIN(c.latitude) AS minlatitude
-                        FROM (' . $belongingQuery . ') AS bp
-                        JOIN caches AS c ON c.cache_id = bp.badge_position_id
-                        WHERE c.status <> ' . $blockedStatus;
-
-        $stmt = $db->simpleQuery($borderQuery);
-        $r = $db->dbResultFetchOneRowOnly($stmt);
-
-        if (!is_array($r) || $r['minlatitude'] === null) {
+        $mapData = $this->service->prepareMapData($belongingQuery);
+        if ($mapData === null) {
             SimpleRouter::redirect(SimpleRouter::getLink('Badges.Badges', 'show', $badgeId));
             return;
         }
 
-        $minlat = $r['minlatitude'];
-        $minlon = $r['minlongitude'];
-        $maxlat = $r['maxlatitude'];
-        $maxlon = $r['maxlongitude'];
-
-        $cacheQuery = 'SELECT c.cache_id
-                       FROM (' . $belongingQuery . ') AS bp
-                       JOIN caches AS c ON c.cache_id = bp.badge_position_id
-                       WHERE c.status <> ' . $blockedStatus;
-
-        $stmt = $db->simpleQuery($cacheQuery);
-
-        $hash = uniqid();
-        $dir = OcConfig::getDynFilesPath() . '
-        /';
-        // Ensure the searchdata directory exists (not present in legacy code; added for safety).
-        if (!is_dir($dir)) {
-            mkdir($dir, 0777, true);
-        }
-        $path = $dir . $hash;
-        $f = fopen($path, 'w');
-        if ($f) {
-            while ($row = $db->dbResultFetch($stmt)) {
-                fprintf($f, "%s\n", $row['cache_id']);
-            }
-            fclose($f);
-        }
-
         SimpleRouter::redirect(
             SimpleRouter::getLink(MainMapController::class, 'fullscreen')
-            . '?searchdata=' . urlencode($hash)
-            . '&bbox=' . urlencode($minlon . '|' . $minlat . '|' . $maxlon . '|' . $maxlat)
+            . '?searchdata=' . urlencode($mapData['hash'])
+            . '&bbox=' . urlencode($mapData['bbox'])
         );
     }
 

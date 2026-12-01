@@ -83,6 +83,11 @@ class MyBadgesController extends ViewBaseController
 
                 $levelRoman = $levelId >= 0 ? $this->badgeService->toRoman($levelId + 1) : '';
 
+                $maxLevel = 0;
+                foreach ($levels as $lvl) {
+                    $maxLevel = max($maxLevel, (int) ($lvl['level'] ?? 0));
+                }
+
                 $badges[] = [
                     'id' => $badgeId,
                     'name' => (string) ($badge['name'] ?? ''),
@@ -93,6 +98,7 @@ class MyBadgesController extends ViewBaseController
                     'ringThickness' => $ringStyle['thickness'],
                     'currVal' => $currVal,
                     'nextVal' => $nextVal,
+                    'isMaxLevel' => ($levelId === $maxLevel && $maxLevel > 0),
                     'ringPercent' => $this->badgeService->getBadgeProgressPercent($currVal, $prevVal, $nextVal),
                     'levelName' => $levelName,
                     'levelRoman' => $levelRoman,
@@ -193,12 +199,24 @@ class MyBadgesController extends ViewBaseController
         $this->view->setVar('badge', $badge);
         $this->view->setVar('badgeId', $badgeId);
         $this->view->setVar('userId', $userId);
+        $this->view->setVar('levelId', $levelId);
         $this->view->setVar('username', $user->getUserName());
         $this->view->setVar('badgePicture', $levelPicture);
+        $levelName = '';
+        foreach ($levels as $level) {
+            if ((int) ($level['level'] ?? 0) === $levelId) {
+                $levelName = (string) ($level['name'] ?? '');
+                break;
+            }
+        }
+        $levelRoman = $levelId >= 0 ? $this->badgeService->toRoman($levelId + 1) : '';
+
         $this->view->setVar('colorClass', $colorClass);
         $this->view->setVar('ringColorClass', $ringStyle['colorClass']);
         $this->view->setVar('ringThickness', $ringStyle['thickness']);
         $this->view->setVar('ringPercent', $ringPercent);
+        $this->view->setVar('levelName', $levelName);
+        $this->view->setVar('levelRoman', $levelRoman);
         $this->view->setVar('progress', $progress);
         $this->view->setVar('shortDesc', $this->badgeService->getShortDescription($badgeId, $progress !== null ? (int) ($progress['curr_val'] ?? 0) : 0, $levelId));
 

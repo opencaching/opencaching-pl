@@ -31,8 +31,44 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 	</div>
 	<div class="badge-v2-title">
 		<?= htmlspecialchars($view->badge['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+		<?php if (($view->progress ?? null) !== null) { ?>
+		<div class="fs-12 text-center">
+			<?= tr('merit_badge_level'); ?>: <?= htmlspecialchars(($view->levelRoman ?? '') . '. ' . ($view->levelName ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+		</div>
+		<?php } ?>
+		<?php
+		$currVal = (int) (($view->progress['curr_val'] ?? 0));
+		$nextValCalc = 0;
+		$foundCurrent = false;
+		foreach (($view->levels ?? []) as $lvl) {
+		    if ($foundCurrent) { $nextValCalc = (int) ($lvl['threshold'] ?? 0); break; }
+		    if ((int) ($lvl['level'] ?? 0) === (int) ($view->levelId ?? 0)) { $foundCurrent = true; }
+		}
+		$percent = $view->ringPercent ?? 0;
+		?>
+		<?php
+		$maxLevel = 0;
+		foreach (($view->levels ?? []) as $lvl) {
+		    $maxLevel = max($maxLevel, (int) ($lvl['level'] ?? 0));
+		}
+		$isMaxLevel = ((int) ($view->levelId ?? 0) === $maxLevel && $maxLevel > 0);
+		?>
+		<?php if ($isMaxLevel) { ?>
+		<div class="fs-12 text-center badge-level-10 bold"><?= tr('merit_badge_gain_max_level'); ?></div>
+		<?php } elseif ($nextValCalc > 0) { ?>
+		<div class="fs-12 text-center">
+			<?= tr('merit_badge_number'); ?>: <?= (int) $currVal; ?> / <?= (int) $nextValCalc; ?>
+			(<?= (int) $percent; ?>%)
+		</div>
+		<?php } ?>
 	</div>
 </div>
+
+<?php if (empty($view->badge['is_obtainable'])) { ?>
+<div class="badge-v2-frame mb-20 text-center">
+    <p class="text-danger m-0"><?= tr('badge_not_obtainable'); ?></p>
+</div>
+<?php } ?>
 
 <?php if (!empty($view->badgeDescription)) { ?>
 <div class="badge-v2-frame mb-20">
@@ -103,7 +139,6 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 </div>
 <?php } ?>
 
-<?php if (true) { ?>
 <div class="badge-v2-frame mb-20">
 	<div class="badge-v2-levels-gainers">
 		<div class="badge-v2-levels">
@@ -131,7 +166,7 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 						$gain = $level['gain_counter'] ?? 0;
 						$lastDate = !empty($level['gain_last_date']) ? date('d-m-Y', strtotime((string) $level['gain_last_date'])) : '';
 					?>
-					<tr class="badge-level-row" data-level="<?= $lvl; ?>">
+					<tr class="badge-level-row<?= ((int) ($view->levelId ?? -1) === $lvl) ? ' badge-level-row-selected' : ''; ?>" data-level="<?= $lvl; ?>">
 						<td></td>
 						<td class="<?= $colorClass; ?>"></td>
 						<td class="<?= $colorClass; ?>"><?= htmlspecialchars($level['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
@@ -158,7 +193,6 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 			</div>
 		</div>
 	</div>
-<?php } ?>
 
 <div class="badge-v2-frame mb-20 text-center">
 	<div>
@@ -220,7 +254,7 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 <?php } ?>
 
 <div id="gainers-cache-store" class="hidden"></div>
-<div id="badge-gainers-root" class="hidden" data-badge-id="<?= (int) ($view->badge['id'] ?? 0); ?>"></div>
+<div id="badge-gainers-root" class="hidden" data-badge-id="<?= (int) ($view->badge['id'] ?? 0); ?>" data-default-level="<?= (int) ($view->levelId ?? 0); ?>" data-current-user-id="<?= (int) ($view->userId ?? 0); ?>"></div>
 
 <?php if (!empty($view->showBadgePopup)) {
     $progress = $view->progress ?? null;

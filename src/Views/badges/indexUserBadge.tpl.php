@@ -35,7 +35,9 @@
                     <?php if (trim((string) ($badge['shortDesc'] ?? '')) !== '') { ?>
                     <div class="fs-12 italic"><?= htmlspecialchars((string) $badge['shortDesc'], ENT_QUOTES, 'UTF-8'); ?></div>
                     <?php } ?>
-                    <?php if ((int) ($badge['nextVal'] ?? 0) > 0 && (int) ($badge['nextVal'] ?? 0) < 999999) { ?>
+                    <?php if (!empty($badge['isMaxLevel'])) { ?>
+                    <div class="fs-12 badge-level-10 bold text-center"><?= tr('merit_badge_gain_max_level'); ?></div>
+                    <?php } elseif ((int) ($badge['nextVal'] ?? 0) > 0 && (int) ($badge['nextVal'] ?? 0) < 999999) { ?>
                     <div class="fs-12"><?= tr('merit_badge_number'); ?>: <?= (int) ($badge['currVal'] ?? 0); ?> / <?= (int) ($badge['nextVal'] ?? 0); ?></div>
                     <?php } ?>
                 </div>

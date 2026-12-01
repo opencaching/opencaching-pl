@@ -1,4 +1,5 @@
 <?php
+use src\Utils\Flash\FlashMessage;
 use src\Utils\Uri\SimpleRouter;
 $badge = $view->badge ?? null;
 $levels = $view->levels ?? [];
@@ -11,27 +12,100 @@ $levels = $view->levels ?? [];
 
     <?php $view->callChunk('flashMessages'); ?>
 
+    <?php $fieldErrors = FlashMessage::get('form_field_error'); if (!is_array($fieldErrors)) { $fieldErrors = []; } ?>
+
     <form id="badgeEditForm" method="post" action="<?= SimpleRouter::getLink('Admin.BadgesAdmin', 'save', (int) ($badge['id'] ?? 0)); ?>"></form>
 
-    <div class="mb-10 d-flex align-items-center">
-        <label for="badge_name" class="w-25 flex-shrink-0 mr-10"><?= tr('name_label'); ?></label>
-        <input id="badge_name" form="badgeEditForm" type="text" name="name" maxlength="30" value="<?= htmlspecialchars($badge['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" class="form-control flex-grow-1" />
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_name" class="w-25 flex-shrink-0 mr-10"><?= tr('name_label'); ?> (max 30)</label>
+            <?php $nameError = (string) ($fieldErrors['name'] ?? ''); ?>
+            <input id="badge_name" form="badgeEditForm" type="text" name="name" maxlength="30" value="<?= htmlspecialchars($badge['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" class="form-control flex-grow-1<?= $nameError !== '' ? ' is-invalid' : ''; ?>" <?= $nameError !== '' ? 'aria-invalid="true" aria-describedby="badge_name_error"' : ''; ?> />
+        </div>
+        <?php if ($nameError !== '') { ?>
+            <div id="badge_name_error" class="form-field-error"><?= htmlspecialchars($nameError, ENT_QUOTES, 'UTF-8'); ?></div>
+        <?php } ?>
     </div>
 
-    <div class="mb-10 d-flex align-items-center">
-        <label for="badge_category" class="w-25 flex-shrink-0 mr-10"><?= tr('category_label'); ?></label>
-        <select id="badge_category" form="badgeEditForm" name="category_id" class="form-control flex-grow-1">
-            <?php foreach (($view->categories ?? []) as $cat) { ?>
-            <option value="<?= (int) $cat['id']; ?>" <?= ((int)($badge['category_id'] ?? 0) === (int)$cat['id']) ? 'selected' : ''; ?>>
-                <?= htmlspecialchars($cat['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
-            </option>
-            <?php } ?>
-        </select>
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_category" class="w-25 flex-shrink-0 mr-10"><?= tr('category_label'); ?></label>
+            <?php $categoryError = (string) ($fieldErrors['category_id'] ?? ''); ?>
+            <select id="badge_category" form="badgeEditForm" name="category_id" class="form-control flex-grow-1<?= $categoryError !== '' ? ' is-invalid' : ''; ?>">
+                <?php foreach (($view->categories ?? []) as $cat) { ?>
+                <option value="<?= (int) $cat['id']; ?>" <?= ((int)($badge['category_id'] ?? 0) === (int)$cat['id']) ? 'selected' : ''; ?>>
+                    <?= htmlspecialchars($cat['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                </option>
+                <?php } ?>
+            </select>
+        </div>
+        <?php if ($categoryError !== '') { ?>
+            <div id="badge_category_error" class="form-field-error"><?= htmlspecialchars($categoryError, ENT_QUOTES, 'UTF-8'); ?></div>
+        <?php } ?>
     </div>
 
-    <div class="mb-10 d-flex align-items-center">
-        <label for="badge_sequence" class="w-25 flex-shrink-0 mr-10"><?= tr('sequence'); ?></label>
-        <input id="badge_sequence" form="badgeEditForm" type="number" name="sequence" value="<?= (int) ($badge['sequence'] ?? 0); ?>" class="form-control flex-grow-1" />
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_sequence" class="w-25 flex-shrink-0 mr-10"><?= tr('sequence'); ?> (1-100000)</label>
+            <?php $sequenceError = (string) ($fieldErrors['sequence'] ?? ''); ?>
+            <input id="badge_sequence" form="badgeEditForm" type="number" name="sequence" value="<?= (int) ($badge['sequence'] ?? 0); ?>" class="form-control flex-grow-1<?= $sequenceError !== '' ? ' is-invalid' : ''; ?>" <?= $sequenceError !== '' ? 'aria-invalid="true" aria-describedby="badge_sequence_error"' : ''; ?> />
+        </div>
+        <?php if ($sequenceError !== '') { ?>
+            <div id="badge_sequence_error" class="form-field-error"><?= htmlspecialchars($sequenceError, ENT_QUOTES, 'UTF-8'); ?></div>
+        <?php } ?>
+    </div>
+
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_long_name" class="w-25 flex-shrink-0 mr-10"><?= tr('long_name'); ?> (max 255)</label>
+            <?php $longNameError = (string) ($fieldErrors['long_name'] ?? ''); ?>
+            <input id="badge_long_name" form="badgeEditForm" type="text" name="long_name" maxlength="255" value="<?= htmlspecialchars($badge['long_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" class="form-control flex-grow-1<?= $longNameError !== '' ? ' is-invalid' : ''; ?>" />
+        </div>
+        <?php if ($longNameError !== '') { ?>
+            <div id="badge_long_name_error" class="form-field-error"><?= htmlspecialchars($longNameError, ENT_QUOTES, 'UTF-8'); ?></div>
+        <?php } ?>
+    </div>
+
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_active" class="w-25 flex-shrink-0 mr-10"><?= tr('active'); ?></label>
+            <input id="badge_active" form="badgeEditForm" type="checkbox" name="active" <?= !empty($badge['active']) ? 'checked' : ''; ?> />
+        </div>
+    </div>
+
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_visible_in_map" class="w-25 flex-shrink-0 mr-10"><?= tr('visible_in_map'); ?></label>
+            <input id="badge_visible_in_map" form="badgeEditForm" type="checkbox" name="visible_in_map" <?= !empty($badge['visible_in_map']) ? 'checked' : ''; ?> />
+        </div>
+    </div>
+
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_display_restricted" class="w-25 flex-shrink-0 mr-10"><?= tr('display_restricted'); ?></label>
+            <input id="badge_display_restricted" form="badgeEditForm" type="checkbox" name="display_restricted" <?= !empty($badge['display_restricted']) ? 'checked' : ''; ?> />
+        </div>
+    </div>
+
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_is_obtainable" class="w-25 flex-shrink-0 mr-10"><?= tr('is_obtainable'); ?></label>
+            <input id="badge_is_obtainable" form="badgeEditForm" type="checkbox" name="is_obtainable" <?= !empty($badge['is_obtainable']) ? 'checked' : ''; ?> />
+        </div>
+    </div>
+
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_show_positions_list" class="w-25 flex-shrink-0 mr-10"><?= tr('show_positions_list'); ?></label>
+            <input id="badge_show_positions_list" form="badgeEditForm" type="checkbox" name="show_positions_list" <?= !empty($badge['show_positions_list']) ? 'checked' : ''; ?> />
+        </div>
+    </div>
+
+    <div class="mb-10">
+        <div class="d-flex align-items-center">
+            <label for="badge_show_positions_map" class="w-25 flex-shrink-0 mr-10"><?= tr('show_positions_map'); ?></label>
+            <input id="badge_show_positions_map" form="badgeEditForm" type="checkbox" name="show_positions_map" <?= !empty($badge['show_positions_map']) ? 'checked' : ''; ?> />
+        </div>
     </div>
 
     <h3 class="mt-20"><?= tr('default_image'); ?></h3>

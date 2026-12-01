@@ -20,6 +20,7 @@ class BadgePositionsController extends ViewBaseController
     public function __construct()
     {
         parent::__construct();
+        $this->redirectNotLoggedUsers();
         $this->service = new BadgePositionsService();
     }
 

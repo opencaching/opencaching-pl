@@ -850,15 +850,24 @@ class BadgesRepository
      * @param int $active
      * @return void
      */
-    public function saveBadgeBasic(int $id, string $name, int $categoryId, int $sequence, int $active): void
+    public function saveBadgeBasic(int $id, string $name, int $categoryId, int $sequence, int $active, string $longName = '', int $visibleInMap = 0, int $displayRestricted = 0, int $isObtainable = 0, int $showPositionsList = 0, int $showPositionsMap = 0): void
     {
         if ($id > 0) {
             $this->db->multiVariableQuery(
-                'UPDATE `badges` SET `name` = :1, `category_id` = :2, `sequence` = :3, `active` = :4 WHERE `id` = :5',
+                'UPDATE `badges` SET `name` = :1, `category_id` = :2, `sequence` = :3, `active` = :4,
+                    `long_name` = :5, `visible_in_map` = :6, `display_restricted` = :7,
+                    `is_obtainable` = :8, `show_positions_list` = :9, `show_positions_map` = :10
+                WHERE `id` = :11',
                 $name,
                 $categoryId,
                 $sequence,
                 $active,
+                $longName,
+                $visibleInMap,
+                $displayRestricted,
+                $isObtainable,
+                $showPositionsList,
+                $showPositionsMap,
                 $id
             );
         }

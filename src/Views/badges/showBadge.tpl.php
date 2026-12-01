@@ -16,7 +16,7 @@ use src\Enums\GpxExportFilterEnum;
 
 <div class="badge-v2-top">
 	<div class="badge-v2-ring">
-		<svg class="ring_v2 ring_v2--yellow ring_v2--thick" viewBox="0 0 140 140">
+		<svg class="ring_v2 ring_v2--thick badge-level-10" viewBox="0 0 140 140">
 			<circle class="ring_v2__progress" style="--percent: 100" cx="70" cy="70" r="67.5" />
 		</svg>
 		<?php
@@ -33,6 +33,12 @@ use src\Enums\GpxExportFilterEnum;
 		<?= htmlspecialchars($view->badge['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
 	</div>
 </div>
+
+<?php if (empty($view->badge['is_obtainable'])) { ?>
+<div class="badge-v2-frame mb-20 text-center">
+    <p class="text-danger m-0"><?= tr('badge_not_obtainable'); ?></p>
+</div>
+<?php } ?>
 
 <?php if (!empty($view->badgeDescription)) { ?>
 <div class="badge-v2-frame mb-20">
@@ -103,7 +109,6 @@ use src\Enums\GpxExportFilterEnum;
 </div>
 <?php } ?>
 
-<?php if (true) { ?>
 <div class="badge-v2-frame mb-20">
 	<div class="badge-v2-levels-gainers">
 		<div class="badge-v2-levels">
@@ -158,10 +163,9 @@ use src\Enums\GpxExportFilterEnum;
 			</div>
 		</div>
 	</div>
-<?php } ?>
 
 <div id="gainers-cache-store" class="hidden"></div>
-<div id="badge-gainers-root" class="hidden" data-badge-id="<?= (int) ($view->badge['id'] ?? 0); ?>"></div>
+<div id="badge-gainers-root" class="hidden" data-badge-id="<?= (int) ($view->badge['id'] ?? 0); ?>" data-default-level="0"></div>
 
 <div class="badge-v2-frame mb-20 text-center">
 	<div>

@@ -1,4 +1,5 @@
 <?php
+use src\Utils\Flash\FlashMessage;
 use src\Utils\Uri\SimpleRouter;
 $cat = $view->category ?? null;
 ?>
@@ -10,7 +11,7 @@ $cat = $view->category ?? null;
 
     <?php $view->callChunk('flashMessages'); ?>
 
-    <?php $fieldErrors = \src\Utils\Flash\FlashMessage::get('form_field_error'); if (!is_array($fieldErrors)) { $fieldErrors = []; } ?>
+    <?php $fieldErrors = FlashMessage::get('form_field_error'); if (!is_array($fieldErrors)) { $fieldErrors = []; } ?>
 
     <form method="post" action="<?= SimpleRouter::getLink('Admin.BadgeCategoriesAdmin', 'save', (int) ($cat['id'] ?? 0)); ?>" class="w-100 d-flex flex-column mb-15">
 

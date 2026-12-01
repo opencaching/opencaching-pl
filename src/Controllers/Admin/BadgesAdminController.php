@@ -25,6 +25,9 @@ class BadgesAdminController extends ViewBaseController
 
     private BadgesAdminService $service;
 
+    /**
+     * Constructor.
+     */
     public function __construct()
     {
         parent::__construct();
@@ -41,6 +44,12 @@ class BadgesAdminController extends ViewBaseController
         $this->service = new BadgesAdminService();
     }
 
+    /**
+     * Delete a badge level image (PRG).
+     *
+     * @param int|null $badgeId Badge id.
+     * @param int|null $level   Level number.
+     */
     public function deleteLevelImage($badgeId = null, $level = null)
     {
         $badgeId = (int) $badgeId;
@@ -64,6 +73,11 @@ class BadgesAdminController extends ViewBaseController
         $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $badgeId) . '?msg=saved');
     }
 
+    /**
+     * Upload a badge main image (AJAX).
+     *
+     * @param int $badgeId Badge id.
+     */
     public function uploadImageAjax($badgeId): void
     {
         $badgeId = (int) $badgeId;
@@ -112,6 +126,12 @@ class BadgesAdminController extends ViewBaseController
         exit;
     }
 
+    /**
+     * Upload a badge level image (AJAX).
+     *
+     * @param int $badgeId Badge id.
+     * @param int $level   Level number.
+     */
     public function uploadLevelImageAjax($badgeId, $level): void
     {
         $badgeId = (int) $badgeId;
@@ -161,6 +181,11 @@ class BadgesAdminController extends ViewBaseController
         exit;
     }
 
+    /**
+     * Delete a badge main image (AJAX).
+     *
+     * @param int $badgeId Badge id.
+     */
     public function deleteImageAjax($badgeId): void
     {
         $badgeId = (int) $badgeId;
@@ -187,6 +212,12 @@ class BadgesAdminController extends ViewBaseController
         exit;
     }
 
+    /**
+     * Delete a badge level image (AJAX).
+     *
+     * @param int $badgeId Badge id.
+     * @param int $level   Level number.
+     */
     public function deleteLevelImageAjax($badgeId, $level): void
     {
         $badgeId = (int) $badgeId;
@@ -214,11 +245,20 @@ class BadgesAdminController extends ViewBaseController
         exit;
     }
 
+    /**
+     * Check if an action is callable from the router.
+     *
+     * @param string $actionName Action name.
+     * @return bool
+     */
     public function isCallableFromRouter(string $actionName): bool
     {
         return in_array($actionName, ['index', 'edit', 'save', 'deleteLevelImage', 'uploadImageAjax', 'uploadLevelImageAjax', 'deleteImageAjax', 'deleteLevelImageAjax'], true);
     }
 
+    /**
+     * List badges (admin).
+     */
     public function index()
     {
         $search = isset($_GET['search']) ? trim((string) $_GET['search']) : '';
@@ -241,9 +281,20 @@ class BadgesAdminController extends ViewBaseController
         $this->view->buildView();
     }
 
+    /**
+     * Edit a badge (form).
+     *
+     * @param int|null $id Badge id.
+     */
     public function edit($id = null)
     {
         $id = (int) $id;
+
+        if ($id <= 0) {
+            $this->flash('error', 'invalid_id');
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin'));
+            return;
+        }
 
         $badge = $this->service->getBadge($id);
         if (is_array($badge) && empty($badge['can_edit'])) {
@@ -264,30 +315,20 @@ class BadgesAdminController extends ViewBaseController
             $badgeUploadModel = \src\Models\Badges\BadgeImageUploadModel::forBadge($id);
             $this->view->setVar('badgeImageUploadModelJson', $badgeUploadModel->getJsonParams());
         }
-
-
-
-        $message = FlashMessage::get('success');
-        $error = FlashMessage::get('error');
-        if ($message !== null) {
-            FlashMessage::clear('success');
-        }
-        if ($error !== null) {
-            FlashMessage::clear('error');
-        }
-        if ($message === null) {
-            $message = null;
-        }
+        
 
         $this->view->setVar('badge', $badge);
         $this->view->setVar('levels', $levels);
         $this->view->setVar('categories', $categories);
-        $this->view->setVar('message', $message);
-        $this->view->setVar('error', $error);
         $this->view->setTemplate('admin/badges/badgeEdit');
         $this->view->buildView();
     }
 
+    /**
+     * Save a badge (PRG).
+     *
+     * @param int|null $id Badge id.
+     */
     public function save($id = null)
     {
         $id = (int) $id;
@@ -295,7 +336,8 @@ class BadgesAdminController extends ViewBaseController
         try {
             $this->requireOcteamPost();
         } catch (\RuntimeException $e) {
-            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $id) . '?msg=error&err=octeam_access_required');
+            FlashMessage::set('error', tr('octeam_access_required'));
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $id));
             return;
         }
 
@@ -305,33 +347,58 @@ class BadgesAdminController extends ViewBaseController
             return;
         }
 
-        $postId = isset($_POST['id']) ? (int) $_POST['id'] : $id;
         $name = isset($_POST['name']) ? trim((string) $_POST['name']) : '';
         $categoryId = isset($_POST['category_id']) ? (int) $_POST['category_id'] : (int) ($badge['category_id'] ?? 0);
         $sequence = isset($_POST['sequence']) ? (int) $_POST['sequence'] : (int) ($badge['sequence'] ?? 0);
+        $longName = isset($_POST['long_name']) ? trim((string) $_POST['long_name']) : (string) ($badge['long_name'] ?? '');
+        $active = isset($_POST['active']) ? 1 : 0;
+        $visibleInMap = isset($_POST['visible_in_map']) ? 1 : 0;
+        $displayRestricted = isset($_POST['display_restricted']) ? 1 : 0;
+        $isObtainable = isset($_POST['is_obtainable']) ? 1 : 0;
+        $showPositionsList = isset($_POST['show_positions_list']) ? 1 : 0;
+        $showPositionsMap = isset($_POST['show_positions_map']) ? 1 : 0;
 
         $levelNames = [];
         if (isset($_POST['level_name']) && is_array($_POST['level_name'])) {
             $levelNames = $_POST['level_name'];
         }
 
-        try {
-            $this->service->saveBadge($postId > 0 ? $postId : $id, [
-                'name' => $name !== '' ? $name : ($badge['name'] ?? ''),
-                'category_id' => $categoryId,
-                'sequence' => $sequence,
-            ]);
-            if (! empty($levelNames)) {
-                $this->service->saveLevelNames($postId > 0 ? $postId : $id, $levelNames);
+        $result = $this->service->saveBadge($id, [
+            'name' => $name !== '' ? $name : ($badge['name'] ?? ''),
+            'category_id' => $categoryId,
+            'sequence' => $sequence,
+            'active' => $active,
+            'long_name' => $longName,
+            'visible_in_map' => $visibleInMap,
+            'display_restricted' => $displayRestricted,
+            'is_obtainable' => $isObtainable,
+            'show_positions_list' => $showPositionsList,
+            'show_positions_map' => $showPositionsMap,
+        ]);
+
+        $fieldErrors = [];
+        if (! empty($result['errors'])) {
+            foreach ($result['errors'] as $field => $key) {
+                $fieldErrors[$field] = tr($key);
             }
-            $targetId = $postId > 0 ? $postId : $id;
-            FlashMessage::set('success', tr('changes_saved'));
-            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $targetId));
-        } catch (\RuntimeException $e) {
-            $targetId = $postId > 0 ? $postId : $id;
-            FlashMessage::set('error', $e->getMessage());
-            FlashMessage::set('form_field_error', ['name' => $e->getMessage()]);
-            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $targetId));
         }
+
+        if (! empty($levelNames)) {
+            try {
+                $this->service->saveLevelNames($id, $levelNames);
+            } catch (\RuntimeException $e) {
+                $fieldErrors['level_name'] = tr($e->getMessage());
+            }
+        }
+
+        if ($fieldErrors !== []) {
+            FlashMessage::set('error', tr('form_save_error'));
+            FlashMessage::set('form_field_error', $fieldErrors);
+            $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $id));
+            return;
+        }
+
+        FlashMessage::set('success', tr('changes_saved'));
+        $this->view->redirect(SimpleRouter::getLink('Admin.BadgesAdmin', 'edit', $id));
     }
 }

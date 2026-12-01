@@ -60,8 +60,11 @@ class BadgePositionsRepository
     /**
      * Count positions of a badge (excluding OC-Team-blocked caches).
      *
-     * @param int|null $userId When provided, found-filter may be applied.
-     * @param int $foundFilter 0 = all, 1 = not found, 2 = found
+     * @param int         $badgeId        Badge id.
+     * @param string      $belongingQuery SQL subquery returning badge positions.
+     * @param int|null    $userId         When provided, found-filter may be applied.
+     * @param string      $foundFilter    'all', 'not_found' or 'found'.
+     * @return int
      */
     public function countPositions(int $badgeId, string $belongingQuery, ?int $userId = null, string $foundFilter = 'all'): int
     {
@@ -134,8 +137,85 @@ class BadgePositionsRepository
     }
 
     /**
+     * Read the bounding box of badge positions (excluding OC-Team-blocked caches).
+     *
+     * @return array{minlatitude:mixed,minlongitude:mixed,maxlatitude:mixed,maxlongitude:mixed}|null
+     */
+    public function findBadgePositionBounds(string $belongingQuery): ?array
+    {
+        $query = trim($belongingQuery);
+        if ($query === '' || strtolower($query) === 'all') {
+            return null;
+        }
+
+        $blockedStatus = CacheStatusEnum::BLOCKED_BY_OC_TEAM->value;
+        $sql = 'SELECT MAX(c.longitude) AS maxlongitude, MAX(c.latitude) AS maxlatitude,
+                       MIN(c.longitude) AS minlongitude, MIN(c.latitude) AS minlatitude
+                FROM (' . $query . ') AS bp
+                JOIN caches AS c ON c.cache_id = bp.badge_position_id
+                WHERE c.status <> ' . $blockedStatus;
+
+        try {
+            $statement = $this->db->simpleQuery($sql);
+            $row = $this->db->dbResultFetchOneRowOnly($statement);
+        } catch (\Throwable $e) {
+            Debug::errorLog('BadgePositionsRepository::findBadgePositionBounds failed: ' . $e->getMessage());
+
+            return null;
+        }
+
+        if (! is_array($row) || $row['minlatitude'] === null) {
+            return null;
+        }
+
+        return $row;
+    }
+
+    /**
+     * Read badge position cache ids (excluding OC-Team-blocked caches).
+     *
+     * @return array<int, int>
+     */
+    public function findBadgePositionIds(string $belongingQuery): array
+    {
+        $query = trim($belongingQuery);
+        if ($query === '' || strtolower($query) === 'all') {
+            return [];
+        }
+
+        $blockedStatus = CacheStatusEnum::BLOCKED_BY_OC_TEAM->value;
+        $sql = 'SELECT c.cache_id
+                FROM (' . $query . ') AS bp
+                JOIN caches AS c ON c.cache_id = bp.badge_position_id
+                WHERE c.status <> ' . $blockedStatus;
+
+        try {
+            $statement = $this->db->simpleQuery($sql);
+            $rows = $this->db->dbResultFetchAll($statement);
+        } catch (\Throwable $e) {
+            Debug::errorLog('BadgePositionsRepository::findBadgePositionIds failed: ' . $e->getMessage());
+
+            return [];
+        }
+
+        $ids = [];
+        foreach ($rows as $row) {
+            $ids[] = (int) ($row['cache_id'] ?? 0);
+        }
+
+        return $ids;
+    }
+
+    /**
      * Read positions of a badge (paginated, sorted), excluding OC-Team-blocked caches.
      *
+     * @param int         $badgeId        Badge id.
+     * @param string      $belongingQuery SQL subquery returning badge positions.
+     * @param int         $limit          Page size.
+     * @param int         $offset         Offset.
+     * @param string      $orderBy        ORDER BY clause.
+     * @param int|null    $userId         User id for found-filter.
+     * @param string      $foundFilter    'all', 'not_found' or 'found'.
      * @return array<int, array<string, mixed>>
      */
     public function findPositions(

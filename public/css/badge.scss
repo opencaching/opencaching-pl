@@ -298,6 +298,28 @@
     opacity: 0.6;
 }
 
+/* Table header and zebra striping. */
+.badge-v2-table {
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.badge-v2-table thead th {
+    background-color: #F6F6F6;
+}
+
+.badge-v2-table tbody tr:nth-child(odd) td {
+    background-color: #ffffff;
+}
+
+.badge-v2-table tbody tr:nth-child(even) td {
+    background-color: #F6F6F6;
+}
+
+.badge-v2-table tbody tr.badge-level-row-selected td {
+    background-color: #DEDEDE;
+}
+
 /* Utility: centered text. */
 .text-center {
     text-align: center;
