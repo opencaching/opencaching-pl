@@ -41,8 +41,8 @@ $menu['mnu_ignoredCaches'] = SimpleRouter::getLink(UserIgnoredCachesController::
 $menu['mnu_myRecommends'] = SimpleRouter::getLink(MyRecommendationsController::class, 'recommendations');
 
 if (! empty($config['meritBadges'])) {
-    $menu['mnu_myBadgesNew'] = SimpleRouter::getLink('Badges.MyBadges');
     $menu['mnu_myBadgesOld'] = '/user_badges.php?user_id=0';
+    $menu['mnu_myBadgesNew'] = SimpleRouter::getLink('Badges.MyBadges');
 }
 
 $menu['mnu_savedQueries'] = '/query.php';

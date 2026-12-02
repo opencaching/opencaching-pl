@@ -107,6 +107,9 @@ class C111BadgesOwners extends UpdateScript
         // Show the "positions map" button for this badge.
         $this->db->addColumnIfNotExists('badges', 'show_positions_map', 'TINYINT(1) NOT NULL DEFAULT 0', 'Whether to show the positions map button');
 
+        // Auxiliary name/description of the badge area, for administrative use.
+        $this->db->addColumnIfNotExists('badge_area', 'name', 'VARCHAR(255) NOT NULL DEFAULT \'\'', 'Auxiliary name/description of the badge area');
+
         // Short description types. translation_key is only a key from lib/languages/en.php.
         $this->db->createTableIfNotExists(
             'badges_short_description_types',
@@ -171,6 +174,8 @@ class C111BadgesOwners extends UpdateScript
         $this->db->dropColumnIfExists('badges', 'long_name');
         $this->db->dropColumnIfExists('badges', 'visible_in_map');
         $this->db->dropColumnIfExists('badges', 'active');
+
+        $this->db->dropColumnIfExists('badge_area', 'name');
 
         $this->db->simpleQuery('DROP TABLE IF EXISTS `badges_owners`');
         $this->db->simpleQuery('DROP TABLE IF EXISTS `badges_owners_types`');

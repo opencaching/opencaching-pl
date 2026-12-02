@@ -50,17 +50,19 @@ use src\Enums\GpxExportFilterEnum;
 <?php } ?>
 
 <?php if (!empty($view->recommendedCaches) || !empty($view->titledCaches)) { ?>
-<div class="badge-v2-frame mb-20">
+<div class="badge-v2-frame mb-20 badge-v2-side-by-side">
 	<?php if (!empty($view->activeCount)) { ?>
 	<div class="badge-v2-frame-full">
 		<p class="m-0"><?= tr('badge_active_caches_count'); ?> <?= (int) $view->activeCount; ?></p>
 	</div>
 	<?php } ?>
 	<?php if (!empty($view->recommendedCaches)) { ?>
-	<div class="badge-v2-frame-light">
-		<?= tr('badge_recommended_caches'); ?>
-		<table class="badge-v2-table">
+	<div class="badge-v2-side">
+		<table class="badge-v2-table w-100">
 			<thead>
+				<tr>
+					<th colspan="2"><?= tr('badge_recommended_caches'); ?></th>
+				</tr>
 				<tr>
 					<th><?= tr('No.'); ?></th>
 					<th><?= tr('name_label'); ?></th>
@@ -82,10 +84,12 @@ use src\Enums\GpxExportFilterEnum;
 	</div>
 	<?php } ?>
 	<?php if (!empty($view->titledCaches)) { ?>
-	<div class="badge-v2-frame-light">
-		<?= tr('badge_cache_of_week'); ?>
-		<table class="badge-v2-table">
+	<div class="badge-v2-side">
+		<table class="badge-v2-table w-100">
 			<thead>
+				<tr>
+					<th colspan="2"><?= tr('badge_cache_of_week'); ?></th>
+				</tr>
 				<tr>
 					<th><?= tr('No.'); ?></th>
 					<th><?= tr('name_label'); ?></th>
@@ -112,7 +116,7 @@ use src\Enums\GpxExportFilterEnum;
 <div class="badge-v2-frame mb-20">
 	<div class="badge-v2-levels-gainers">
 		<div class="badge-v2-levels">
-			<table class="badge-v2-table badge-v2-table--counter w-100 badge-v2-table--flat">
+			<table class="badge-v2-table badge-v2-table--counter w-100 ">
 				<thead>
 					<tr>
 						<th></th>
@@ -136,7 +140,7 @@ use src\Enums\GpxExportFilterEnum;
 						$gain = $level['gain_counter'] ?? 0;
 						$lastDate = !empty($level['gain_last_date']) ? date('d-m-Y', strtotime((string) $level['gain_last_date'])) : '';
 					?>
-					<tr class="badge-level-row" data-level="<?= $lvl; ?>">
+					<tr class="badge-level-row<?= ((int) ($view->levelId ?? 0) === $lvl) ? ' badge-level-row-selected' : ''; ?>" data-level="<?= $lvl; ?>">
 						<td></td>
 						<td class="<?= $colorClass; ?>"></td>
 						<td class="<?= $colorClass; ?>"><?= htmlspecialchars($level['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
@@ -149,7 +153,7 @@ use src\Enums\GpxExportFilterEnum;
 			</table>
 		</div>
 		<div id="badge-gainers-frame" class="badge-v2-gainers hidden">
-				<table class="badge-v2-table w-100 badge-v2-table--flat" id="gainers-table">
+				<table class="badge-v2-table w-100 " id="gainers-table">
 					<thead>
 						<tr>
 							<th><?= tr('user'); ?></th>

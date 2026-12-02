@@ -20,6 +20,8 @@ use src\Utils\Uri\SimpleRouter;
 
 /** @var array $links OcConfig::$links is accessible in within this scope */
 
+global $config;
+
 $menu = [];
 
 $menu['mnu_news'] = SimpleRouter::getLink('News.NewsList');
@@ -29,7 +31,6 @@ $menu['mnu_myNeighborhood'] = SimpleRouter::getLink('MyNeighbourhood','index');
 $menu['mnu_searchCache'] = '/search.php';
 $menu['mnu_geoPaths'] = '/powerTrail.php';
 
-global $config;
 if (! empty($config['meritBadges'])) {
     $menu['mnu_badges_old'] = '/user_badges.php?user_id=999999';
     $menu['mnu_badges_new'] = SimpleRouter::getLink('Badges.Badges');

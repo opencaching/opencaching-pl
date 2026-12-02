@@ -80,69 +80,73 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 <?php } ?>
 
 <?php if (!empty($view->recommendedCaches) || !empty($view->titledCaches)) { ?>
-<div class="badge-v2-frame mb-20">
-	<?php if (!empty($view->activeCount)) { ?>
-	<div class="badge-v2-frame-full">
-		<p class="m-0"><?= tr('badge_active_caches_count'); ?> <?= (int) $view->activeCount; ?></p>
-	</div>
-	<?php } ?>
-	<?php if (!empty($view->recommendedCaches)) { ?>
-	<div class="badge-v2-frame-light">
-		<?= tr('badge_recommended_caches'); ?>
-		<table class="badge-v2-table">
-			<thead>
-				<tr>
-					<th><?= tr('No.'); ?></th>
-					<th><?= tr('name_label'); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach (array_values($view->recommendedCaches) as $i => $cache) { ?>
-				<tr>
-					<td><?= $i + 1; ?></td>
-					<td>
-						<a href="/viewcache.php?cacheid=<?= (int) ($cache['cache_id'] ?? 0); ?>">
-							<?= htmlspecialchars($cache['cache_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
-						</a>
-					</td>
-				</tr>
-				<?php } ?>
-			</tbody>
-		</table>
-	</div>
-	<?php } ?>
-	<?php if (!empty($view->titledCaches)) { ?>
-	<div class="badge-v2-frame-light">
-		<?= tr('badge_cache_of_week'); ?>
-		<table class="badge-v2-table">
-			<thead>
-				<tr>
-					<th><?= tr('No.'); ?></th>
-					<th><?= tr('name_label'); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach (array_values($view->titledCaches) as $i => $cache) { ?>
-				<tr>
-					<td><?= $i + 1; ?></td>
-					<td>
-						<a href="/viewcache.php?cacheid=<?= (int) ($cache['cache_id'] ?? 0); ?>">
-							<?= htmlspecialchars($cache['cache_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
-						</a>
-					</td>
-				</tr>
-				<?php } ?>
-			</tbody>
-		</table>
-	</div>
-	<?php } ?>
+<div class="badge-v2-frame mb-20 badge-v2-side-by-side">
+    <?php if (!empty($view->activeCount)) { ?>
+    <div class="badge-v2-frame-full">
+        <p class="m-0"><?= tr('badge_active_caches_count'); ?> <?= (int) $view->activeCount; ?></p>
+    </div>
+    <?php } ?>
+    <?php if (!empty($view->recommendedCaches)) { ?>
+    <div class="badge-v2-side">
+        <table class="badge-v2-table w-100">
+            <thead>
+                <tr>
+                    <th colspan="2"><?= tr('badge_recommended_caches'); ?></th>
+                </tr>
+                <tr>
+                    <th><?= tr('No.'); ?></th>
+                    <th><?= tr('name_label'); ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach (array_values($view->recommendedCaches) as $i => $cache) { ?>
+                <tr>
+                    <td><?= $i + 1; ?></td>
+                    <td>
+                        <a href="/viewcache.php?cacheid=<?= (int) ($cache['cache_id'] ?? 0); ?>">
+                            <?= htmlspecialchars($cache['cache_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                        </a>
+                    </td>
+                </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </div>
+    <?php } ?>
+    <?php if (!empty($view->titledCaches)) { ?>
+    <div class="badge-v2-side">
+        <table class="badge-v2-table w-100">
+            <thead>
+                <tr>
+                    <th colspan="2"><?= tr('badge_cache_of_week'); ?></th>
+                </tr>
+                <tr>
+                    <th><?= tr('No.'); ?></th>
+                    <th><?= tr('name_label'); ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach (array_values($view->titledCaches) as $i => $cache) { ?>
+                <tr>
+                    <td><?= $i + 1; ?></td>
+                    <td>
+                        <a href="/viewcache.php?cacheid=<?= (int) ($cache['cache_id'] ?? 0); ?>">
+                            <?= htmlspecialchars($cache['cache_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                        </a>
+                    </td>
+                </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </div>
+    <?php } ?>
 </div>
 <?php } ?>
 
 <div class="badge-v2-frame mb-20">
 	<div class="badge-v2-levels-gainers">
 		<div class="badge-v2-levels">
-			<table class="badge-v2-table badge-v2-table--counter w-100 badge-v2-table--flat fs-12">
+			<table class="badge-v2-table badge-v2-table--counter w-100  fs-12">
 				<thead>
 					<tr>
 						<th></th>
@@ -179,7 +183,7 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 			</table>
 		</div>
 		<div id="badge-gainers-frame" class="badge-v2-gainers hidden">
-				<table class="badge-v2-table w-100 badge-v2-table--flat fs-12" id="gainers-table">
+				<table class="badge-v2-table w-100  fs-12" id="gainers-table">
 					<thead>
 						<tr>
 							<th><?= tr('user'); ?></th>

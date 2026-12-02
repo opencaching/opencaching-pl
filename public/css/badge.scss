@@ -23,9 +23,6 @@
     -webkit-border-radius: 5px;
     border-radius: 5px;
     border: solid 1px grey;
-    -webkit-box-shadow: 4px 4px 6px rgba(50, 50, 50, 0.65);
-    -moz-box-shadow: 4px 4px 6px rgba(50, 50, 50, 0.65);
-    box-shadow: 4px 4px 6px rgba(50, 50, 50, 0.65);
     background: #EFEFEF;
     padding: 10px;
     text-align: center;
@@ -287,10 +284,6 @@
     cursor: pointer;
 }
 
-.badge-v2-table--flat {
-    box-shadow: none;
-}
-
 .blue-button-small:disabled {
     background-color: #ccc;
     color: #666;
@@ -318,6 +311,21 @@
 
 .badge-v2-table tbody tr.badge-level-row-selected td {
     background-color: #DEDEDE;
+}
+
+.badge-v2-side-by-side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.badge-v2-side {
+    flex: 0 0 calc(50% - 5px);
+    min-width: 0;
+}
+
+.badge-v2-side-by-side > .badge-v2-frame-full {
+    flex: 0 0 100%;
 }
 
 /* Utility: centered text. */
