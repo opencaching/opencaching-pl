@@ -1,0 +1,32 @@
+.comma-after:not(:last-child)::after {
+    content: ", ";
+}
+
+.fs-12 {
+    font-size: 12px;
+}
+
+.fs-14 {
+    font-size: 14px;
+}
+
+.italic {
+    font-style: italic;
+}
+
+.bold {
+    font-weight: bold;
+}
+
+.text-danger {
+    color: #d9534f;
+    font-weight: bold;
+}
+
+.form-field-error {
+    width: 100%;
+    color: #d9534f;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 5px 0;
+}
