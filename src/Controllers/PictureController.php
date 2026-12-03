@@ -33,8 +33,14 @@ class PictureController extends BaseController
         $this->checkUserLoggedAjax();
 
         // check parent object and access rights
-        if (! is_numeric($parentId) || ! is_numeric($parentType)) {
-            $this->ajaxErrorResponse('Incorrect parentId');
+        $parentId = filter_var($parentId, FILTER_VALIDATE_INT);
+        $parentType = filter_var($parentType, FILTER_VALIDATE_INT);
+        if ($parentId === false || $parentId < 1 || !in_array($parentType, [
+                OcPicture::TYPE_CACHE,
+                OcPicture::TYPE_LOG,
+                OcPicture::TYPE_NEWS,
+            ], true)) {
+            $this->ajaxErrorResponse('Incorrect parent type/id');
         }
 
         // create parent object
@@ -42,6 +48,11 @@ class PictureController extends BaseController
 
         if (! $parentObj) {
             $this->ajaxErrorResponse('Improper parent type/id');
+        }
+
+        $permissionCheckPic = OcPicture::getNewPicPlaceholder($parentType, $parentObj);
+        if (!$permissionCheckPic->isUserAllowedToModifyIt($this->loggedUser)) {
+            $this->ajaxErrorResponse('User is no allowed to add pic to this object');
         }
 
         // use the same upload model and store the files in the right place on server
@@ -82,7 +93,17 @@ class PictureController extends BaseController
             $pic->setTitle(FileManager::getFileNameWithoutExtension($orgFilename));
             $pic->setOrderIndex($pic->getLastOrderIndexforParent());
 
-            $pic->addToDb();
+            try {
+                $pic->addToDb();
+            } catch (\Throwable $e) {
+                $imagePath = $uploadModel->getDirAtServer() . '/' . basename($path);
+                if (is_file($imagePath)) {
+                    FileManager::removeFile($imagePath);
+                }
+                Thumbnail::remove($pic->getUuid());
+                Debug::logException($e);
+                $this->ajaxErrorResponse('Unable to process uploaded image.', 500);
+            }
             $pics[] = $pic->getData();
         }
 

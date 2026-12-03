@@ -2,6 +2,7 @@
 namespace src\Models\Pictures;
 
 use Exception;
+use RuntimeException;
 use src\Models\BaseObject;
 use src\Utils\Debug\Debug;
 use src\Models\OcConfig\OcConfig;
@@ -114,6 +115,9 @@ class OcPicture extends BaseObject
     public function addToDb()
     {
         $thumbUrl = $this->regenerateThumbnails();
+        if (!$thumbUrl) {
+            throw new RuntimeException('Unable to generate picture thumbnail.');
+        }
 
         // this is new picture - add it
         $this->db->multiVariableQuery("INSERT INTO pictures (
