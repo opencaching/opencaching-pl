@@ -12,6 +12,20 @@ use src\Utils\Generators\Uuid;
 class FileUploadMgr
 {
     /**
+     * Whitelist: MIME type detected from file CONTENT => extension used on server.
+     * The extension sent by the client is NEVER used (it allowed uploading *.php).
+     * Files of any type not listed here are rejected.
+     */
+    const SAFE_EXTENSIONS = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/gif'  => 'gif',
+        'image/webp' => 'webp',
+        'text/plain' => 'txt',
+        'audio/mpeg' => 'mp3',
+    ];
+
+    /**
      * Handle upload of files based on description in upload model
      * If error occured files are not properly uploaded!
      *
@@ -127,7 +141,7 @@ class FileUploadMgr
         $savedFiles = [];
         try {
             foreach ($uploadedFiles as $uploadedFile) {
-                $extension = self::getSafeExtension($uploadedFile['type'], $uploadedFile['name']);
+                $extension = self::getSafeExtension($uploadedFile['type']);
                 $fileName = Uuid::create() . ".$extension";
                 $fullPath = $model->getDirAtServer() . '/' . $fileName;
 
@@ -278,35 +292,14 @@ class FileUploadMgr
         }
     }
 
-    private static function getSafeExtension($mimeType, $originalName)
+    /**
+     * Return the server-side extension for given (detected) MIME type
+     */
+    private static function getSafeExtension(string $mimeType): string
     {
-        $extensionsByMimeType = [
-            'image/gif' => 'gif',
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'text/plain' => 'txt',
-            'application/pdf' => 'pdf',
-            'application/zip' => 'zip',
-            'audio/mpeg' => 'mp3',
-            'audio/ogg' => 'ogg',
-            'audio/wav' => 'wav',
-            'video/mp4' => 'mp4',
-            'video/webm' => 'webm',
-        ];
-
-        $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
-        if ($extension === '' || !preg_match('/^[a-z0-9]{1,10}$/', $extension)
-            || preg_match('/(?:^|\.)(?:php[0-9]*|phtml|phar|pht|phps|cgi|pl|py|sh|shtml|htaccess)(?:\.|$)/i', $originalName)) {
-            throw new RuntimeException('Unsupported file extension.');
+        if (!isset(self::SAFE_EXTENSIONS[$mimeType])) {
+            throw new RuntimeException("Not allowed file type: $mimeType");
         }
-
-        if (isset($extensionsByMimeType[$mimeType])) {
-            return $extensionsByMimeType[$mimeType];
-        }
-        if (strpos($mimeType, 'text/') === 0) {
-            return 'txt';
-        }
-
-        return $extension;
+        return self::SAFE_EXTENSIONS[$mimeType];
     }
 }
