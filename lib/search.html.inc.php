@@ -297,7 +297,7 @@ if (isset($lat_rad) && isset($lon_rad)) {
 }
 $query .= '   `caches`.`name` `name`, `caches`.`status` `status`, `caches`.`wp_oc` `wp_oc`,
                 `caches`.`difficulty` `difficulty`, `caches`.`terrain` `terrain`, `caches`.`desc_languages` `desc_languages`,
-                `caches`.`date_created` `date_created`, `caches`.`type` `cache_type`, `caches`.`cache_id` `cache_id`,
+                `caches`.`date_created` `date_created`, `caches`.`date_hidden` `date_hidden`, `caches`.`type` `cache_type`, `caches`.`cache_id` `cache_id`,
                 `user`.`username` `username`, `user`.`user_id` `user_id`,
                 `cache_type`.`icon_large` `icon_large`,
                 `caches`.`founds` `founds`, `caches`.`topratings` `toprating`, cache_desc.short_desc short_desc ';
@@ -376,8 +376,8 @@ for ($i = 0; $i < $dbcSearch->rowCount($s); $i ++) {
     $tmpline = str_replace('{icon_large}', $iconname, $tmpline);
     // sp2ong
 
-    $tmpline = str_replace('{date_created}', Formatter::date($caches_record['date_created']), $tmpline);
-    $tmpline = str_replace('{date_created_sort}', date($logdateformat_ymd, strtotime($caches_record['date_created'])), $tmpline);
+    $tmpline = str_replace('{date_hidden}', Formatter::date($caches_record['date_hidden']), $tmpline);
+    $tmpline = str_replace('{date_hidden_sort}', date($logdateformatYMD, strtotime($caches_record['date_hidden'])), $tmpline);
 
     $ratingA = $caches_record['toprating'];
     if ($ratingA > 0)
