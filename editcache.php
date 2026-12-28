@@ -857,7 +857,7 @@ if ($cache_record = $dbc->dbResultFetch($s)) {
                 continue;
             }
 
-            if (isset($config['cacheLimitByTypePerUser'][$cache_type])
+            if (isset($config['cacheLimitByTypePerUser'][$cache_type], $cacheLimitByTypePerUser[$cache_type])
                 && $cacheLimitByTypePerUser[$cache_type] >= $config['cacheLimitByTypePerUser'][$cache_type]
                 && ! $loggedUser->hasOcTeamRole()) {
                 continue;
