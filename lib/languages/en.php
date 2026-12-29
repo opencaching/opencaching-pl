@@ -2640,7 +2640,6 @@ $translations = [
     'badge_levels_table' => 'Levels table (placeholder)',
     'badge_threshold_gainers' => 'Gainers of this threshold',
     'badge_export_gpx' => 'Export to GPX',
-    'badge_check_my_level' => 'Check my badge level',
     'badge_authors' => 'Badge authors (placeholder, if any)',
     'badge_gpx_options' => 'GPX options',
     'badge_gpx_inactive' => 'Inactive',
