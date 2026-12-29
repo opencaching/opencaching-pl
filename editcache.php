@@ -331,7 +331,7 @@ if ($cache_record = $dbc->dbResultFetch($s)) {
         $name_not_ok = false;
 
         if (isset($_POST['name'])) {
-            if ($_POST['name'] == '') {
+            if (! Validator::isValidCacheName($_POST['name'])) {
                 $name_not_ok = true;
             }
         }
