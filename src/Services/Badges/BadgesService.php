@@ -262,9 +262,6 @@ class BadgesService
     }
 
     /**
-     * Convert an integer to Roman numerals.
-     */
-    /**
      * Resolve the current level and progress boundaries from levels ordered by level ascending.
      *
      * @param array<int, array<string, mixed>> $levels
