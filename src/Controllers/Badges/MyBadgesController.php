@@ -45,48 +45,22 @@ class MyBadgesController extends ViewBaseController
 
                 $levels = $this->badgeService->findLevels($badgeId);
                 $levelsCount = count($levels);
+                $currVal = $progress !== null ? (int) ($progress['curr_val'] ?? 0) : 0;
 
+                $levelState = $this->badgeService->resolveLevelProgress($levels, $levelId, $currVal);
+                $currentLevel = $levelState['level'];
+                $levelName = (string) ($currentLevel['name'] ?? '');
                 $levelPicture = null;
-                if ($levelId > 0) {
-                    foreach ($levels as $level) {
-                        if ((int) ($level['level'] ?? 0) === $levelId && ! empty($level['picture'])) {
-                            $levelPicture = (string) $level['picture'];
-                            break;
-                        }
-                    }
+                if ($progress !== null && $currentLevel !== null && ! empty($currentLevel['picture'])) {
+                    $levelPicture = (string) $currentLevel['picture'];
                 }
+                $prevVal = $levelState['prevVal'];
+                $nextVal = $levelState['nextVal'];
+                $isMaxLevel = $levelState['isMaxLevel'];
 
                 $ringStyle = $this->badgeService->getBadgeRingStyle($levelId, $levelsCount);
-
-                $currVal = $progress !== null ? (int) ($progress['curr_val'] ?? 0) : 0;
-                $prevVal = $progress !== null ? (int) ($progress['prev_val'] ?? 0) : 0;
                 $shortDesc = $this->badgeService->getShortDescription($badgeId, $currVal, $levelId);
-
-                $levelName = '';
-                $nextVal = 0;
-                $foundCurrent = false;
-                foreach ($levels as $level) {
-                    if ((int) ($level['level'] ?? 0) === $levelId) {
-                        $levelName = (string) ($level['name'] ?? '');
-                    }
-                    if ($foundCurrent) {
-                        $nextVal = (int) ($level['threshold'] ?? 0);
-                        break;
-                    }
-                    if ((int) ($level['level'] ?? 0) === $levelId) {
-                        $foundCurrent = true;
-                    }
-                }
-                if ($nextVal === 0) {
-                    $nextVal = 999999;
-                }
-
                 $levelRoman = $levelId >= 0 ? $this->badgeService->toRoman($levelId + 1) : '';
-
-                $maxLevel = 0;
-                foreach ($levels as $lvl) {
-                    $maxLevel = max($maxLevel, (int) ($lvl['level'] ?? 0));
-                }
 
                 $badges[] = [
                     'id' => $badgeId,
@@ -98,8 +72,8 @@ class MyBadgesController extends ViewBaseController
                     'ringThickness' => $ringStyle['thickness'],
                     'currVal' => $currVal,
                     'nextVal' => $nextVal,
-                    'isMaxLevel' => ($levelId === $maxLevel && $maxLevel > 0),
-                    'ringPercent' => $this->badgeService->getBadgeProgressPercent($currVal, $prevVal, $nextVal),
+                    'isMaxLevel' => $isMaxLevel,
+                    'ringPercent' => $this->badgeService->getBadgeProgressPercent($currVal, $prevVal, $nextVal, $isMaxLevel),
                     'levelName' => $levelName,
                     'levelRoman' => $levelRoman,
                     'levelDate' => $progress !== null ? (string) ($progress['level_date'] ?? '') : '',
@@ -147,47 +121,28 @@ class MyBadgesController extends ViewBaseController
 
         $progress = $this->badgeService->getUserBadgeProgress($badgeId, $userId);
         $levelId = $progress !== null ? (int) ($progress['level_id'] ?? 0) : 0;
-        $prevVal = $progress !== null ? (int) ($progress['prev_val'] ?? 0) : 0;
+        $currVal = $progress !== null ? (int) ($progress['curr_val'] ?? 0) : 0;
 
         $levels = $this->badgeService->findLevels($badgeId);
         $levelsCount = count($levels);
-        $colorClass = 'badge-level-1';
 
-        $nextVal = 0;
-        $foundCurrent = false;
-        foreach ($levels as $level) {
-            if ($foundCurrent) {
-                $nextVal = (int) ($level['threshold'] ?? 0);
-                break;
-            }
-            if ((int) ($level['level'] ?? 0) === $levelId) {
-                $foundCurrent = true;
-            }
-        }
-        if ($nextVal === 0) {
-            $nextVal = 999999;
-        }
-        $currVal = $progress !== null ? (int) ($progress['curr_val'] ?? 0) : 0;
-        $ringPercent = $this->badgeService->getBadgeProgressPercent($currVal, $prevVal, $nextVal);
-        if ($levelId > 0) {
-            $idx = $levelsCount > 0 ? (int) round(($levelId + 1) * 10 / $levelsCount) : 1;
-            if ($idx > 10) { $idx = 10; }
-            if ($idx <= 0) { $idx = 1; }
-            $colorClass = 'badge-level-' . $idx;
-        }
-
-        $ringStyle = $this->badgeService->getBadgeRingStyle($levelId, $levelsCount);
-
+        $levelState = $this->badgeService->resolveLevelProgress($levels, $levelId, $currVal);
+        $currentLevel = $levelState['level'];
+        $levelName = (string) ($currentLevel['name'] ?? '');
+        $prevVal = $levelState['prevVal'];
+        $nextVal = $levelState['nextVal'];
+        $isMaxLevel = $levelState['isMaxLevel'];
         $levelPicture = null;
-        foreach ($levels as $level) {
-            if ((int) ($level['level'] ?? 0) === $levelId && ! empty($level['picture'])) {
-                $levelPicture = (string) $level['picture'];
-                break;
-            }
+        if ($currentLevel !== null && ! empty($currentLevel['picture'])) {
+            $levelPicture = (string) $currentLevel['picture'];
         }
         if ($levelPicture === null && ! empty($badge['picture'])) {
             $levelPicture = (string) $badge['picture'];
         }
+
+        $ringStyle = $this->badgeService->getBadgeRingStyle($levelId, $levelsCount);
+        $colorClass = $ringStyle['colorClass'];
+        $ringPercent = $this->badgeService->getBadgeProgressPercent($currVal, $prevVal, $nextVal, $isMaxLevel);
 
         $requestedLang = isset($_GET['desclang']) ? (string) $_GET['desclang'] : null;
         $badgeDescription = $this->badgeService->getDescription($badgeId, $requestedLang);
@@ -202,13 +157,6 @@ class MyBadgesController extends ViewBaseController
         $this->view->setVar('levelId', $levelId);
         $this->view->setVar('username', $user->getUserName());
         $this->view->setVar('badgePicture', $levelPicture);
-        $levelName = '';
-        foreach ($levels as $level) {
-            if ((int) ($level['level'] ?? 0) === $levelId) {
-                $levelName = (string) ($level['name'] ?? '');
-                break;
-            }
-        }
         $levelRoman = $levelId >= 0 ? $this->badgeService->toRoman($levelId + 1) : '';
 
         $this->view->setVar('colorClass', $colorClass);
@@ -217,8 +165,10 @@ class MyBadgesController extends ViewBaseController
         $this->view->setVar('ringPercent', $ringPercent);
         $this->view->setVar('levelName', $levelName);
         $this->view->setVar('levelRoman', $levelRoman);
+        $this->view->setVar('nextVal', $nextVal);
+        $this->view->setVar('isMaxLevel', $isMaxLevel);
         $this->view->setVar('progress', $progress);
-        $this->view->setVar('shortDesc', $this->badgeService->getShortDescription($badgeId, $progress !== null ? (int) ($progress['curr_val'] ?? 0) : 0, $levelId));
+        $this->view->setVar('shortDesc', $this->badgeService->getShortDescription($badgeId, $currVal, $levelId));
 
         $popupBadgeId = isset($_POST['badgesPopupFor']) ? (int) $_POST['badgesPopupFor'] : 0;
         $this->view->setVar('showBadgePopup', $popupBadgeId === $badgeId);

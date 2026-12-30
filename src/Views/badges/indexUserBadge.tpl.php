@@ -17,6 +17,7 @@
                     <div class="badge-v2-item mb-10">
                     <div class="badge-v2-ring-wrap">
                         <svg class="ring_v2 <?= htmlspecialchars($badge['ringThickness'] ?? 'ring_v2--thick', ENT_QUOTES, 'UTF-8'); ?> <?= htmlspecialchars($badge['ringColorClass'] ?? 'badge-level-1', ENT_QUOTES, 'UTF-8'); ?>" style="--percent: <?= (int) ($badge['ringPercent'] ?? 0); ?>" viewBox="0 0 140 140">
+                            <circle class="ring_v2__track" cx="70" cy="70" r="67.5" />
                             <circle class="ring_v2__progress" style="--percent: <?= (int) ($badge['ringPercent'] ?? 0); ?>" cx="70" cy="70" r="67.5" />
                         </svg>
                         <?php if (!empty($badge['picture'])) { ?>
@@ -29,7 +30,7 @@
                     <a href="<?= htmlspecialchars(SimpleRouter::getLink('Badges.MyBadges', 'badge', [(int) ($badge['id'] ?? 0), (int) ($view->userId ?? 0)]), ENT_QUOTES, 'UTF-8'); ?>" class="fs-14">
                         <?= htmlspecialchars($badge['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
                     </a>
-                    <?php if ((int) ($badge['levelId'] ?? 0) > 0) { ?>
+                    <?php if ((int) ($badge['levelId'] ?? 0) >= 0) { ?>
                     <div class="fs-12"><?= tr('merit_badge_level'); ?>: <?= htmlspecialchars(($badge['levelRoman'] ?? '') . '. ' . ($badge['levelName'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
                     <?php } ?>
                     <?php if (trim((string) ($badge['shortDesc'] ?? '')) !== '') { ?>
@@ -37,7 +38,7 @@
                     <?php } ?>
                     <?php if (!empty($badge['isMaxLevel'])) { ?>
                     <div class="fs-12 badge-level-10 bold text-center"><?= tr('merit_badge_gain_max_level'); ?></div>
-                    <?php } elseif ((int) ($badge['nextVal'] ?? 0) > 0 && (int) ($badge['nextVal'] ?? 0) < 999999) { ?>
+                    <?php } elseif ((int) ($badge['nextVal'] ?? 0) > 0) { ?>
                     <div class="fs-12"><?= tr('merit_badge_number'); ?>: <?= (int) ($badge['currVal'] ?? 0); ?> / <?= (int) ($badge['nextVal'] ?? 0); ?></div>
                     <?php } ?>
                 </div>

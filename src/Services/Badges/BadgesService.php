@@ -265,15 +265,64 @@ class BadgesService
      * Convert an integer to Roman numerals.
      */
     /**
+     * Resolve the current level and progress boundaries from levels ordered by level ascending.
+     *
+     * @param array<int, array<string, mixed>> $levels
+     * @return array{level:?array,index:?int,prevVal:int,nextVal:int,isMaxLevel:bool}
+     */
+    public function resolveLevelProgress(array $levels, int $levelId, int $currVal): array
+    {
+        $levels = array_values($levels);
+        $levelsCount = count($levels);
+        if ($levelsCount === 0) {
+            return [
+                'level' => null,
+                'index' => null,
+                'prevVal' => 0,
+                'nextVal' => 0,
+                'isMaxLevel' => false,
+            ];
+        }
+
+        $maxLevelId = (int) ($levels[$levelsCount - 1]['level'] ?? 0);
+        $prevThreshold = 0;
+        foreach ($levels as $index => $level) {
+            if ((int) ($level['level'] ?? 0) === $levelId) {
+                $threshold = (int) ($level['threshold'] ?? 0);
+                $isLast = $index === $levelsCount - 1;
+                $isMaxLevel = $isLast && ($maxLevelId > 0 || $currVal >= $threshold);
+
+                return [
+                    'level' => $level,
+                    'index' => $index,
+                    'prevVal' => $prevThreshold,
+                    'nextVal' => $threshold,
+                    'isMaxLevel' => $isMaxLevel,
+                ];
+            }
+            $prevThreshold = (int) ($level['threshold'] ?? 0);
+        }
+
+        return [
+            'level' => null,
+            'index' => null,
+            'prevVal' => 0,
+            'nextVal' => 0,
+            'isMaxLevel' => false,
+        ];
+    }
+
+    /**
      * Compute progress percentage within the current level.
      * @param int $currVal
      * @param int $prevVal
      * @param int $nextVal
+     * @param bool $isMaxLevel
      * @return int
      */
-    public function getBadgeProgressPercent(int $currVal, int $prevVal, int $nextVal): int
+    public function getBadgeProgressPercent(int $currVal, int $prevVal, int $nextVal, bool $isMaxLevel = false): int
     {
-        if ($nextVal >= 999999 || $nextVal <= $prevVal) {
+        if ($isMaxLevel || $nextVal <= $prevVal) {
             return 100;
         }
         $range = $nextVal - $prevVal;
@@ -320,19 +369,9 @@ class BadgesService
         }
 
         $levels = $this->findLevels($badgeId);
-        $nextVal = 0;
-        $foundCurrent = false;
-        foreach ($levels as $level) {
-            if ($foundCurrent) {
-                $nextVal = (int) ($level['threshold'] ?? 0);
-                break;
-            }
-            if ((int) ($level['level'] ?? 0) === $levelId) {
-                $foundCurrent = true;
-            }
-        }
-        if ($nextVal === 0) {
-            $nextVal = 999999;
+        $levelState = $this->resolveLevelProgress($levels, $levelId, $currVal);
+        if ($levelState['level'] === null) {
+            return null;
         }
 
         $typeId = (int) ($badge['short_description_type'] ?? 0);
@@ -346,12 +385,13 @@ class BadgesService
             return null;
         }
 
-        $remaining = $nextVal - $currVal;
+        if ($levelState['isMaxLevel']) {
+            return tr('merit_badge_gain_max_level');
+        }
+
+        $remaining = $levelState['nextVal'] - $currVal;
         if ($remaining < 0) {
             $remaining = 0;
-        }
-        if ($nextVal >= 999999) {
-            return tr('merit_badge_gain_max_level');
         }
         return tr($key, [$remaining]);
     }
@@ -386,25 +426,26 @@ class BadgesService
         $stats = $this->getBadgeStats($badgeId, $userId);
         $currVal = (int) ($stats['gainedCount'] ?? 0);
 
-        $levels = $this->findLevels($badgeId);
-        $newLevelId = 0;
-        $nextVal = 0;
+        $levels = array_values($this->findLevels($badgeId));
         $levelsCount = count($levels);
+        $newLevelId = 0;
+        $prevVal = 0;
+        $nextVal = 0;
 
-        for ($i = 0; $i < $levelsCount; $i++) {
-            $level = $levels[$i];
-            $threshold = (int) ($level['threshold'] ?? 0);
-            if ($currVal >= $threshold) {
-                $newLevelId = (int) ($level['level'] ?? 0);
-                $nextVal = isset($levels[$i + 1]) ? (int) ($levels[$i + 1]['threshold'] ?? 0) : 999999;
-            } else {
-                $nextVal = $threshold;
-                break;
+        if ($levelsCount > 0) {
+            $prevThreshold = 0;
+            foreach ($levels as $index => $level) {
+                $levelNo = (int) ($level['level'] ?? 0);
+                $threshold = (int) ($level['threshold'] ?? 0);
+                $isLast = $index === $levelsCount - 1;
+                if ($currVal < $threshold || $isLast) {
+                    $newLevelId = $levelNo;
+                    $prevVal = $prevThreshold;
+                    $nextVal = $threshold;
+                    break;
+                }
+                $prevThreshold = $threshold;
             }
-        }
-
-        if ($levelsCount === 0) {
-            $nextVal = 0;
         }
 
         $existing = $this->repository->findUserBadgeProgress($badgeId, $userId);
@@ -421,7 +462,7 @@ class BadgesService
 
         /*
         if ($existing === null) {
-            $this->repository->insertUserBadgeProgress($badgeId, $userId, $currVal, $newLevelId, $levelDate, $nextVal);
+            $this->repository->insertUserBadgeProgress($badgeId, $userId, $currVal, $newLevelId, $levelDate, $prevVal, $nextVal);
         } else {
             $this->repository->updateUserBadgeProgress(
                 $badgeId,
@@ -429,6 +470,7 @@ class BadgesService
                 $currVal,
                 $newLevelId,
                 $changed ? $levelDate : null,
+                $prevVal,
                 $nextVal
             );
         }
@@ -455,8 +497,8 @@ class BadgesService
     public function getBadgeRingStyle(int $levelId, int $levelsCount): array
     {
         $idx = 1;
-        if ($levelId > 0) {
-            $idx = (int) round(($levelId + 1) * 10 / max(1, $levelsCount));
+        if ($levelsCount > 0) {
+            $idx = (int) round(($levelId + 1) * 10 / $levelsCount);
             if ($idx > 10) {
                 $idx = 10;
             }
@@ -466,7 +508,7 @@ class BadgesService
         }
 
         $thickness = RingThicknessEnum::THICK->value;
-        if ($levelId > 0 && $levelId < 4) {
+        if ($levelId >= 0 && $levelId < 4) {
             $thickness = RingThicknessEnum::THIN->value;
         } elseif ($levelId >= 4 && $levelId < 7) {
             $thickness = RingThicknessEnum::MEDIUM->value;

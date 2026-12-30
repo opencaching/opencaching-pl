@@ -621,20 +621,22 @@ class BadgesRepository
      * @param int $currVal
      * @param int $levelId
      * @param string $levelDate
+     * @param int $prevVal
      * @param int $nextVal
      * @return void
      */
-    public function insertUserBadgeProgress(int $badgeId, int $userId, int $currVal, int $levelId, string $levelDate, int $nextVal): void
+    public function insertUserBadgeProgress(int $badgeId, int $userId, int $currVal, int $levelId, string $levelDate, int $prevVal, int $nextVal): void
     {
         $this->db->multiVariableQuery(
             'INSERT INTO `badge_user`
-             (`user_id`, `badge_id`, `level_id`, `level_date`, `curr_val`, `next_val`, `prev_val`, `description`)
-             VALUES (:1, :2, :3, :4, :5, :6, 0, "")',
+             (`user_id`, `badge_id`, `level_id`, `level_date`, `curr_val`, `prev_val`, `next_val`, `description`)
+             VALUES (:1, :2, :3, :4, :5, :6, :7, "")',
             $userId,
             $badgeId,
             $levelId,
             $levelDate,
             $currVal,
+            $prevVal,
             $nextVal
         );
     }
@@ -646,21 +648,24 @@ class BadgesRepository
      * @param int $currVal
      * @param int $levelId
      * @param string|null $levelDate
+     * @param int $prevVal
      * @param int $nextVal
      * @return void
      */
-    public function updateUserBadgeProgress(int $badgeId, int $userId, int $currVal, int $levelId, ?string $levelDate, int $nextVal): void
+    public function updateUserBadgeProgress(int $badgeId, int $userId, int $currVal, int $levelId, ?string $levelDate, int $prevVal, int $nextVal): void
     {
         $this->db->multiVariableQuery(
             'UPDATE `badge_user`
              SET `curr_val` = :1,
                  `level_id` = :2,
                  `level_date` = COALESCE(:3, `level_date`),
-                 `next_val` = :4
-             WHERE `badge_id` = :5 AND `user_id` = :6',
+                 `prev_val` = :4,
+                 `next_val` = :5
+             WHERE `badge_id` = :6 AND `user_id` = :7',
             $currVal,
             $levelId,
             $levelDate,
+            $prevVal,
             $nextVal,
             $badgeId,
             $userId
@@ -677,7 +682,7 @@ class BadgesRepository
     public function findUserBadgeProgress(int $badgeId, int $userId): ?array
     {
         $statement = $this->db->multiVariableQuery(
-            'SELECT `level_id`, `curr_val`, `level_date`
+            'SELECT `level_id`, `curr_val`, `prev_val`, `next_val`, `level_date`
              FROM `badge_user`
              WHERE `badge_id` = :1
                AND `user_id` = :2
@@ -698,7 +703,7 @@ class BadgesRepository
     public function findUserBadgesProgress(int $userId): array
     {
         $statement = $this->db->multiVariableQuery(
-            'SELECT `badge_id`, `level_id`, `curr_val`, `level_date`
+            'SELECT `badge_id`, `level_id`, `curr_val`, `prev_val`, `next_val`, `level_date`
              FROM `badge_user`
              WHERE `user_id` = :1',
             $userId

@@ -17,6 +17,7 @@
                 <div class="badge-v2-item mb-10">
                     <div class="badge-v2-ring-wrap">
                         <svg class="ring_v2 ring_v2--thick badge-level-10" viewBox="0 0 140 140">
+                            <circle class="ring_v2__track" cx="70" cy="70" r="67.5" />
                             <circle class="ring_v2__progress" style="--percent: 100" cx="70" cy="70" r="67.5" />
                         </svg>
                         <?php if (!empty($badge['picture'])) { ?>
