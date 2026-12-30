@@ -4,7 +4,7 @@ gct.addToLastRow( 1, "<img span='{cachetype}' src='/images/{icon_large}' alt='{c
 gct.addToLastRow( 2, "<a span='{cachenameBIG}' href='viewcache.php?cacheid={urlencode_cacheid}' target='_blank' class='links' style='{style}'>{cachename}</a>" );
 gct.addToLastRow( 3, "{short_desc}" );
 gct.addToLastRow( 4, "<a span='{usernameBIG}' href='viewprofile.php?userid={urlencode_userid}' target='_blank'  class='links'>{username}</a>" );
-gct.addToLastRow( 5, "<span {date_created_sort} />{date_created}" );
+gct.addToLastRow( 5, "<span {date_hidden_sort} />{date_hidden}" );
 gct.addToLastRow( 6, "{logtypes1}" );
 
 gct.addToLastRow( 7, "{find}" );
