@@ -191,6 +191,7 @@ class FileUploadMgr
                     'image/gif' => IMAGETYPE_GIF,
                     'image/jpeg' => IMAGETYPE_JPEG,
                     'image/png' => IMAGETYPE_PNG,
+                    'image/webp' => IMAGETYPE_WEBP,
                 ];
                 if (!$imageInfo || !isset($imageTypes[$type]) || $imageInfo[2] !== $imageTypes[$type]) {
                     throw new RuntimeException('Uploaded file is not a supported image.');

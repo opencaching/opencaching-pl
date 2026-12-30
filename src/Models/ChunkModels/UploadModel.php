@@ -17,7 +17,7 @@ use src\Controllers\UpdateController;
 class UploadModel {
 
   const MIME_IMAGE = 'image/*';
-  const MIME_IMAGE_WITH_GD_SUPPORT = 'image/gif|image/jpeg|image/png'; // OcImage supported formats
+  const MIME_IMAGE_WITH_GD_SUPPORT = 'image/gif|image/jpeg|image/png|image/webp'; // OcImage supported formats
   const MIME_AUDIO = 'audio/*';
   const MIME_ANYFILE = 'image/*|audio/*|application/*|video/*|text/*';
   const MIME_TEXT = 'text/*';

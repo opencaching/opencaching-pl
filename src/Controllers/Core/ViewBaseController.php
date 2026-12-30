@@ -2,6 +2,7 @@
 
 namespace src\Controllers\Core;
 
+use src\Utils\Flash\FlashMessage;
 use src\Utils\Uri\HttpCode;
 use src\Utils\Uri\Uri;
 use src\Utils\View\View;
@@ -65,5 +66,16 @@ abstract class ViewBaseController extends CoreController
         if (! $this->isUserLogged()) {
             $this->redirectToLoginPage();
         }
+    }
+
+    /**
+     * Store a flash message (success/error/warning) in the session.
+     */
+    /**
+     * @param string|array $message
+     */
+    protected function flash(string $type, string|array $message): void
+    {
+        FlashMessage::set($type, $message);
     }
 }
