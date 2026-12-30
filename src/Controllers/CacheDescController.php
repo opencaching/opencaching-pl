@@ -108,7 +108,7 @@ class CacheDescController extends ViewBaseController
      * @param string waypoint of the cache
      * @param int $descId
      */
-    public function save(string $cacheWp, string $descLang): void
+    public function save(string $cacheWp, ?string $descLang = null): void
     {
         // find cache object and check the privileges to edit it
         $geocache = $this->getAndCheckGeocache($cacheWp);
