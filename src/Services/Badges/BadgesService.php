@@ -365,6 +365,24 @@ class BadgesService
      */
     public function recalculateUserProgress(int $badgeId, int $userId): array
     {
+        /*
+         TODO (badge-recalculation): Keep this operation disabled until its behavior conforms to the current badge
+         policy documented in the wiki and COG/OC Team agrees how authorized corrections are handled. Do not change the
+         documented policy as a prerequisite; update the wiki only if COG/OC Team approves a policy change.
+         Recalculation must not be available to arbitrary users or from a public badge page: expose it only through
+         an authorized COG panel action and enforce that authorization here.
+
+         Follow the wiki's saved-threshold rule: changing a badge's configured thresholds must not move
+         a user's already-saved next-level target. If a recalculation changes curr_val but leaves the user's
+         level unchanged, preserve the saved level, prev_val and next_val. A user-triggered recalculation
+         must not lower an earned level. Any COG correction that would lower a level or change saved thresholds
+         must follow an explicitly approved correction policy; do not infer this from the current log count.
+
+         Record each COG recalculation for later review: actor, target user, badge, time, reason,
+         and before/after level_id, curr_val, prev_val and next_val.
+        */
+        throw new \LogicException('Badge progress recalculation is temporarily disabled.');
+
         $stats = $this->getBadgeStats($badgeId, $userId);
         $currVal = (int) ($stats['gainedCount'] ?? 0);
 
@@ -401,6 +419,7 @@ class BadgesService
             }
         }
 
+        /*
         if ($existing === null) {
             $this->repository->insertUserBadgeProgress($badgeId, $userId, $currVal, $newLevelId, $levelDate, $nextVal);
         } else {
@@ -413,6 +432,7 @@ class BadgesService
                 $nextVal
             );
         }
+        */
 
         return [
             'badgeId' => $badgeId,

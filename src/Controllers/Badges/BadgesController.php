@@ -157,7 +157,18 @@ class BadgesController extends ViewBaseController
             exit;
         }
 
-        $result = $this->badgeService->recalculateUserProgress($badgeId, $userId);
+        try {
+            $result = $this->badgeService->recalculateUserProgress($badgeId, $userId);
+        } catch (\LogicException $e) {
+            http_response_code(HttpCode::STATUS_FORBIDDEN);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode([
+                'status' => 'ERROR',
+                'message' => 'Badge progress recalculation is temporarily disabled.',
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
         $result['status'] = 'OK';
 
         header('Content-Type: application/json; charset=UTF-8');
