@@ -642,7 +642,7 @@ if (isset($_POST['submitform'])) {
     }
 
     // name
-    if ($name == '') {
+    if (! Validator::isValidCacheName($name)) {
         tpl_set_var('name_message', $name_not_ok_message);
         $name_not_ok = true;
     } else {

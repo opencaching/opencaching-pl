@@ -76,6 +76,24 @@ class Validator
     }
 
     /**
+     * Checks if $name can be used as a cache name: it must not be empty
+     * nor made only of whitespace (also Unicode spaces like NBSP).
+     * The name itself is not changed.
+     *
+     * @param string $name
+     * @return boolean
+     */
+    public static function isValidCacheName($name)
+    {
+        if (! is_string($name) || $name === '') {
+            return false;
+        }
+
+        // preg_match() returns false for invalid UTF-8: such a name is not blank
+        return preg_match('/^[\s\p{Z}]+$/u', $name) !== 1;
+    }
+
+    /**
      * Verifies the syntax of a geocaching.com cache code.
      *
      * Minimum string length is 4. ILOSU are not used, because they could be
