@@ -22,6 +22,11 @@ class MyBadgesController extends ViewBaseController
         $this->badgeService = new BadgesService();
     }
 
+    /**
+     * Render the list of badges with the given user's progress.
+     *
+     * @param int|null $userId
+     */
     public function index($userId = null): void
     {
         $userId = (int) ($userId ?? ($this->loggedUser ? $this->loggedUser->getUserId() : 0));
@@ -47,7 +52,7 @@ class MyBadgesController extends ViewBaseController
                 $levelsCount = count($levels);
                 $currVal = $progress !== null ? (int) ($progress['curr_val'] ?? 0) : 0;
 
-                $levelState = $this->badgeService->resolveLevelProgress($levels, $levelId, $currVal);
+                $levelState = $this->badgeService->resolveLevelProgress($levels, $levelId, $currVal, $progress);
                 $currentLevel = $levelState['level'];
                 $levelName = (string) ($currentLevel['name'] ?? '');
                 $levelPicture = null;
@@ -59,7 +64,7 @@ class MyBadgesController extends ViewBaseController
                 $isMaxLevel = $levelState['isMaxLevel'];
 
                 $ringStyle = $this->badgeService->getBadgeRingStyle($levelId, $levelsCount);
-                $shortDesc = $this->badgeService->getShortDescription($badgeId, $currVal, $levelId);
+                $shortDesc = $this->badgeService->getShortDescription($badgeId, $currVal, $levelId, $progress);
                 $levelRoman = $levelId >= 0 ? $this->badgeService->toRoman($levelId + 1) : '';
 
                 $badges[] = [
@@ -96,6 +101,12 @@ class MyBadgesController extends ViewBaseController
         $this->view->buildView();
     }
 
+    /**
+     * Render a single badge with the given user's progress.
+     *
+     * @param int|string $badgeId
+     * @param int|null $userId
+     */
     public function badge($badgeId, $userId = null): void
     {
         $badgeId = (int) $badgeId;
@@ -126,7 +137,7 @@ class MyBadgesController extends ViewBaseController
         $levels = $this->badgeService->findLevels($badgeId);
         $levelsCount = count($levels);
 
-        $levelState = $this->badgeService->resolveLevelProgress($levels, $levelId, $currVal);
+        $levelState = $this->badgeService->resolveLevelProgress($levels, $levelId, $currVal, $progress);
         $currentLevel = $levelState['level'];
         $levelName = (string) ($currentLevel['name'] ?? '');
         $prevVal = $levelState['prevVal'];
@@ -168,13 +179,13 @@ class MyBadgesController extends ViewBaseController
         $this->view->setVar('nextVal', $nextVal);
         $this->view->setVar('isMaxLevel', $isMaxLevel);
         $this->view->setVar('progress', $progress);
-        $this->view->setVar('shortDesc', $this->badgeService->getShortDescription($badgeId, $currVal, $levelId));
+        $this->view->setVar('shortDesc', $this->badgeService->getShortDescription($badgeId, $currVal, $levelId, $progress));
 
         $popupBadgeId = isset($_POST['badgesPopupFor']) ? (int) $_POST['badgesPopupFor'] : 0;
         $this->view->setVar('showBadgePopup', $popupBadgeId === $badgeId);
         $this->view->setVar('activeCount', $this->badgeService->getBadgeStats($badgeId, $userId)['activeCount']);
         $this->view->setVar('badgeImages', $this->badgeService->findBadgeImages($badgeId));
-        $this->view->setVar('levels', $levels);
+        $this->view->setVar('levels', $this->badgeService->enrichLevelsWithRanges($levels, $progress));
         $this->view->setVar('recommendedCaches', $this->badgeService->findRecommendedCaches($badgeId));
         $this->view->setVar('titledCaches', $this->badgeService->findTitledCaches($badgeId));
         $this->view->setVar('badgeDescription', $badgeDescription);

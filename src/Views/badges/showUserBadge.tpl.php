@@ -164,7 +164,7 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 						<td></td>
 						<td class="<?= $colorClass; ?>"></td>
 						<td class="<?= $colorClass; ?>"><?= htmlspecialchars($level['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
-						<td><?= (int) ($level['threshold'] ?? 0); ?></td>
+						<td><?= htmlspecialchars((string) ($level['threshold_range'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
 						<td><?= (int) $gain; ?></td>
 						<td><?= htmlspecialchars($lastDate, ENT_QUOTES, 'UTF-8'); ?></td>
 					</tr>
@@ -281,7 +281,7 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
         </p>
         <p style="font-size:13px;font-weight:normal;"><?= tr('merit_badge_level_name'); ?>: <b><?= htmlspecialchars($levelName, ENT_QUOTES, 'UTF-8'); ?></b><br>
         <?= tr('merit_badge_number'); ?>: <b><?= (int) $currVal; ?></b><br>
-        <?= tr('merit_badge_next_level_threshold'); ?>: <b><?= (int) $nextVal; ?></b><br>
+        <?= tr('merit_badge_next_level_threshold'); ?>: <b><?= !empty($view->isMaxLevel) ? '∞' : (int) $nextVal; ?></b><br>
         </p>
     </div>
     <br>

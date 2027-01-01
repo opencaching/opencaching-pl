@@ -494,8 +494,8 @@ if ($log_record) {
             if ($config['meritBadges']) {
                 $cache_id = $log_record['cache_id'];
 
-                if ($log_type == GeoCacheLog::LOGTYPE_FOUNDIT
-                    || $log_type == GeoCacheLog::LOGTYPE_ATTENDED) {
+                if (GeoCacheLogCommons::isBadgeTriggerLogType((int) $log_type)
+                    || GeoCacheLogCommons::isBadgeTriggerLogType((int) $log_record['logtype'])) {
                     $ctrlMeritBadge = new MeritBadgeController();
 
                     $changedLevelBadgesIds = $ctrlMeritBadge->updateTriggerLogCache(

@@ -579,7 +579,8 @@ class GeoCacheLog extends GeoCacheLogCommons
     }
 
     /**
-     * Remove current log
+     * Remove current log and update rating, cache score and badge progress.
+     *
      * @throws Exception
      */
     public function removeLog()
@@ -627,13 +628,14 @@ class GeoCacheLog extends GeoCacheLogCommons
             Facade::schedule_user_entries_check($this->getGeoCacheId(), $this->getUserId());
 
             GeoCacheScore::updateScoreOnLogRemove($this);
+        }
 
-            if (self::OcConfig()->isMeritBadgesEnabled()) {
-                $ctrlMeritBadge = new MeritBadgeController();
-                $ctrlMeritBadge->updateTriggerLogCache($this->getGeoCacheId(), $this->getUserId());
-                $ctrlMeritBadge->updateTriggerTitledCache($this->getGeoCacheId(), $this->getUserId());
-                $ctrlMeritBadge->updateTriggerCacheAuthor($this->getGeoCacheId());
-            }
+        if (self::isBadgeTriggerLogType($this->getType())
+            && self::OcConfig()->isMeritBadgesEnabled()) {
+            $ctrlMeritBadge = new MeritBadgeController();
+            $ctrlMeritBadge->updateTriggerLogCache($this->getGeoCacheId(), $this->getUserId());
+            $ctrlMeritBadge->updateTriggerTitledCache($this->getGeoCacheId(), $this->getUserId());
+            $ctrlMeritBadge->updateTriggerCacheAuthor($this->getGeoCacheId());
         }
 
         $this->getGeoCache()->recalculateCacheStats();
