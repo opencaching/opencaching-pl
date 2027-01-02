@@ -227,6 +227,7 @@ $translations = [
     'not_found_caches' => 'Noch keine Caches gefunden',
     'search_outputformat' => 'Das gewählte Ausgabeformat existiert nicht.',
     'search_oldquery' => 'Die gespeicherte Suche ist abgelaufen. Bitte starte eine neue Suche.',
+    'search_invalid_cache_list' => 'The selected cache list is invalid.',
     'search_locnocoord' => 'Für den ausgewählten Ort sind keine Koordinaten vorhanden.',
     'search_citynotfound' => 'Ort nicht gefunden.',
     'searchplugin_error' => 'Fehler bei der Wegpunktsuche',
