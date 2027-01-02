@@ -227,6 +227,7 @@ $translations = [
     'not_found_caches' => 'Nie znaleziono skrzynki',
     'search_outputformat' => 'Wybrany wyjściowy format nie istnieje!',
     'search_oldquery' => 'Zapytanie wygasło. Proszę powtórzyć wyszukiwanie.',
+    'search_invalid_cache_list' => 'The selected cache list is invalid.',
     'search_locnocoord' => 'Dla wybranej lokalizacji współrzędne nie są dostępne.',
     'search_citynotfound' => 'Nie znaleziono współrzędnych dla wskazanej miejscowości.',
     'searchplugin_error' => 'Następujące błędy pojawiły się podczas szukania',
