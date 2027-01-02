@@ -22,7 +22,7 @@
                         </svg>
                         <?php if (!empty($badge['picture'])) { ?>
                             <a href="<?= htmlspecialchars(SimpleRouter::getLink('Badges.Badges', 'show', (int) ($badge['id'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>">
-                                <img class="badge-v2-ring-image" src="<?= htmlspecialchars($badge['picture'], ENT_QUOTES, 'UTF-8'); ?>" alt="" />
+                                <img class="badge-v2-ring-image" src="<?= htmlspecialchars($badge['picture'][0] === '/' ? $badge['picture'] : '/' . $badge['picture'], ENT_QUOTES, 'UTF-8'); ?>" alt="" />
                             </a>
                         <?php } ?>
                     </div>

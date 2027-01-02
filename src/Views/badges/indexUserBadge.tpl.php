@@ -22,7 +22,7 @@
                         </svg>
                         <?php if (!empty($badge['picture'])) { ?>
                             <a href="<?= htmlspecialchars(SimpleRouter::getLink('Badges.MyBadges', 'badge', [(int) ($badge['id'] ?? 0), (int) ($view->userId ?? 0)]), ENT_QUOTES, 'UTF-8'); ?>">
-                                <img class="badge-v2-ring-image" src="<?= htmlspecialchars($badge['picture'], ENT_QUOTES, 'UTF-8'); ?>" alt="" />
+                                <img class="badge-v2-ring-image" src="<?= htmlspecialchars($badge['picture'][0] === '/' ? $badge['picture'] : '/' . $badge['picture'], ENT_QUOTES, 'UTF-8'); ?>" alt="" />
                             </a>
                         <?php } ?>
                     </div>
@@ -33,7 +33,7 @@
                     <?php if ((int) ($badge['levelId'] ?? 0) >= 0) { ?>
                     <div class="fs-12"><?= tr('merit_badge_level'); ?>: <?= htmlspecialchars(($badge['levelRoman'] ?? '') . '. ' . ($badge['levelName'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
                     <?php } ?>
-                    <?php if (trim((string) ($badge['shortDesc'] ?? '')) !== '') { ?>
+                    <?php if (empty($badge['isMaxLevel']) && trim((string) ($badge['shortDesc'] ?? '')) !== '') { ?>
                     <div class="fs-12 italic"><?= htmlspecialchars((string) $badge['shortDesc'], ENT_QUOTES, 'UTF-8'); ?></div>
                     <?php } ?>
                     <?php if (!empty($badge['isMaxLevel'])) { ?>
