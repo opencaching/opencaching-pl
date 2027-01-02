@@ -8,20 +8,30 @@
   --duration: 2s;
   --delay: 0s;
   --color: var(--ring-color, #3b82f6); /* overridden by colour classes / badge levels */
+  --track-color: #d9d9d9; /* base ring (full circle under the progress) */
   --stroke: 5px;     /* overridden by thickness classes */
+
+  /* radius derived from stroke width so the ring always fits in 140px */
+  --r: calc(70px - var(--stroke) / 2);
+  --circumference: calc(2 * 3.14159265 * var(--r));
+}
+
+.ring_v2__track,
+.ring_v2__progress {
+  r: var(--r);
+  fill: none;
+  stroke-width: var(--stroke);
+}
+
+/* Base ring: always a full grey circle, no animation. */
+.ring_v2__track {
+  stroke: var(--track-color);
 }
 
 .ring_v2__progress {
   --percent: 70; /* fallback value */
 
-  /* radius derived from stroke width so the ring always fits in 140px */
-  --r: calc(70px - var(--stroke) / 2);
-  --circumference: calc(2 * 3.14159265 * var(--r));
-
-  r: var(--r);
-  fill: none;
   stroke: var(--color);
-  stroke-width: var(--stroke);
   stroke-linecap: butt;
 
   stroke-dasharray: var(--circumference);

@@ -34,6 +34,17 @@ class GeoCacheLogCommons extends BaseObject
 
     public const LOGTYPE_ADMINNOTE = 12;
 
+    /**
+     * Log types which trigger merit badge recalculation.
+     */
+    public const BADGE_TRIGGER_LOG_TYPES = [
+        self::LOGTYPE_FOUNDIT,
+        self::LOGTYPE_ATTENDED,
+        self::LOGTYPE_MOVED,
+        self::LOGTYPE_NEEDMAINTENANCE,
+        self::LOGTYPE_MADEMAINTENANCE,
+    ];
+
     private const ICON_PATH = '/images/log/'; //path to the dir with log-type icons
 
     public static function GetIconForType(int $logType, bool $fileNameOnly = false): string
@@ -138,6 +149,17 @@ class GeoCacheLogCommons extends BaseObject
             self::LOGTYPE_TEMPORARYUNAVAILABLE,
             self::LOGTYPE_ADMINNOTE,
         ];
+    }
+
+    /**
+     * Check whether a log type triggers merit badge recalculation.
+     *
+     * @param int $logType
+     * @return bool
+     */
+    public static function isBadgeTriggerLogType(int $logType): bool
+    {
+        return in_array($logType, self::BADGE_TRIGGER_LOG_TYPES, true);
     }
 
     /**

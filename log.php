@@ -679,8 +679,7 @@ if (isset($_POST['submitform']) && ($all_ok == true)) {
     $badgetParam = '';
 
     if ($config['meritBadges']) {
-        if ($log_type == GeoCacheLog::LOGTYPE_FOUNDIT
-            || $log_type == GeoCacheLog::LOGTYPE_ATTENDED) {
+        if (GeoCacheLogCommons::isBadgeTriggerLogType((int) $log_type)) {
             $ctrlMeritBadge = new MeritBadgeController();
 
             $changedLevelBadgesIds = $ctrlMeritBadge->updateTriggerLogCache($geoCache->getCacheId(), $user->getUserId());

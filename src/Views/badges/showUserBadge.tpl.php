@@ -23,6 +23,7 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 <div class="badge-v2-top">
 	<div class="badge-v2-ring">
 		<svg class="ring_v2 <?= htmlspecialchars($thickness, ENT_QUOTES, 'UTF-8'); ?> <?= htmlspecialchars($ringColorClass, ENT_QUOTES, 'UTF-8'); ?>" style="--percent: <?= (int) ($view->ringPercent ?? 0); ?>" viewBox="0 0 140 140">
+			<circle class="ring_v2__track" cx="70" cy="70" r="67.5" />
 			<circle class="ring_v2__progress" style="--percent: <?= (int) ($view->ringPercent ?? 0); ?>" cx="70" cy="70" r="67.5" />
 		</svg>
 		<?php if (!empty($view->badgePicture)) { ?>
@@ -38,20 +39,9 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 		<?php } ?>
 		<?php
 		$currVal = (int) (($view->progress['curr_val'] ?? 0));
-		$nextValCalc = 0;
-		$foundCurrent = false;
-		foreach (($view->levels ?? []) as $lvl) {
-		    if ($foundCurrent) { $nextValCalc = (int) ($lvl['threshold'] ?? 0); break; }
-		    if ((int) ($lvl['level'] ?? 0) === (int) ($view->levelId ?? 0)) { $foundCurrent = true; }
-		}
+		$nextValCalc = (int) ($view->nextVal ?? 0);
 		$percent = $view->ringPercent ?? 0;
-		?>
-		<?php
-		$maxLevel = 0;
-		foreach (($view->levels ?? []) as $lvl) {
-		    $maxLevel = max($maxLevel, (int) ($lvl['level'] ?? 0));
-		}
-		$isMaxLevel = ((int) ($view->levelId ?? 0) === $maxLevel && $maxLevel > 0);
+		$isMaxLevel = !empty($view->isMaxLevel);
 		?>
 		<?php if ($isMaxLevel) { ?>
 		<div class="fs-12 text-center badge-level-10 bold"><?= tr('merit_badge_gain_max_level'); ?></div>
@@ -174,7 +164,7 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
 						<td></td>
 						<td class="<?= $colorClass; ?>"></td>
 						<td class="<?= $colorClass; ?>"><?= htmlspecialchars($level['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
-						<td><?= (int) ($level['threshold'] ?? 0); ?></td>
+						<td><?= htmlspecialchars((string) ($level['threshold_range'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
 						<td><?= (int) $gain; ?></td>
 						<td><?= htmlspecialchars($lastDate, ENT_QUOTES, 'UTF-8'); ?></td>
 					</tr>
@@ -266,7 +256,7 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
     $levels = $view->levels ?? [];
     $levelName = '';
     $levelPicture = (string) ($view->badgePicture ?? '');
-    $nextVal = 0;
+    $nextVal = (int) ($view->nextVal ?? 0);
     foreach ($levels as $level) {
         if ((int) ($level['level'] ?? 0) === $levelId) {
             $levelName = (string) ($level['name'] ?? '');
@@ -275,19 +265,6 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
             }
             break;
         }
-    }
-    $foundCurrent = false;
-    foreach ($levels as $level) {
-        if ($foundCurrent) {
-            $nextVal = (int) ($level['threshold'] ?? 0);
-            break;
-        }
-        if ((int) ($level['level'] ?? 0) === $levelId) {
-            $foundCurrent = true;
-        }
-    }
-    if ($nextVal === 0) {
-        $nextVal = 999999;
     }
     $currVal = $progress !== null ? (int) ($progress['curr_val'] ?? 0) : 0;
     $shortDesc = (string) ($view->shortDesc ?? '');
@@ -304,7 +281,7 @@ $thickness = (string) ($view->ringThickness ?? 'ring_v2--thick');
         </p>
         <p style="font-size:13px;font-weight:normal;"><?= tr('merit_badge_level_name'); ?>: <b><?= htmlspecialchars($levelName, ENT_QUOTES, 'UTF-8'); ?></b><br>
         <?= tr('merit_badge_number'); ?>: <b><?= (int) $currVal; ?></b><br>
-        <?= tr('merit_badge_next_level_threshold'); ?>: <b><?= (int) $nextVal; ?></b><br>
+        <?= tr('merit_badge_next_level_threshold'); ?>: <b><?= !empty($view->isMaxLevel) ? '∞' : (int) $nextVal; ?></b><br>
         </p>
     </div>
     <br>

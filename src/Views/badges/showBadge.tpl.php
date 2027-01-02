@@ -17,6 +17,7 @@ use src\Enums\GpxExportFilterEnum;
 <div class="badge-v2-top">
 	<div class="badge-v2-ring">
 		<svg class="ring_v2 ring_v2--thick badge-level-10" viewBox="0 0 140 140">
+			<circle class="ring_v2__track" cx="70" cy="70" r="67.5" />
 			<circle class="ring_v2__progress" style="--percent: 100" cx="70" cy="70" r="67.5" />
 		</svg>
 		<?php
@@ -144,7 +145,7 @@ use src\Enums\GpxExportFilterEnum;
 						<td></td>
 						<td class="<?= $colorClass; ?>"></td>
 						<td class="<?= $colorClass; ?>"><?= htmlspecialchars($level['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
-						<td><?= (int) ($level['threshold'] ?? 0); ?></td>
+						<td><?= htmlspecialchars((string) ($level['threshold_range'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
 						<td><?= (int) $gain; ?></td>
 						<td><?= htmlspecialchars($lastDate, ENT_QUOTES, 'UTF-8'); ?></td>
 					</tr>
