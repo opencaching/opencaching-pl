@@ -227,6 +227,7 @@ $translations = [
     'not_found_caches' => 'crwdns26320:0crwdne26320:0',
     'search_outputformat' => 'crwdns26322:0crwdne26322:0',
     'search_oldquery' => 'crwdns26324:0crwdne26324:0',
+    'search_invalid_cache_list' => 'crwdns34537:0crwdne34537:0',
     'search_locnocoord' => 'crwdns26326:0crwdne26326:0',
     'search_citynotfound' => 'crwdns26328:0crwdne26328:0',
     'searchplugin_error' => 'crwdns26330:0crwdne26330:0',

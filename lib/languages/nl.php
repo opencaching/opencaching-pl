@@ -227,6 +227,7 @@ $translations = [
     'not_found_caches' => 'Nog geen caches gevonden',
     'search_outputformat' => 'De geselecteerde uitvoerindeling bestaat niet!',
     'search_oldquery' => 'Deze aanvraag is verlopen. Gelieve de zoekopdracht herhalen.',
+    'search_invalid_cache_list' => 'The selected cache list is invalid.',
     'search_locnocoord' => 'Geen coördinaten zijn beschikbaar voor de geselecteerde locatie.',
     'search_citynotfound' => 'Locatie niet gevonden.',
     'searchplugin_error' => 'Fout zoeken waypoint',

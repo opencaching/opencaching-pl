@@ -227,6 +227,7 @@ $translations = [
     'not_found_caches' => 'Zatím nenalezeny žádné keše',
     'search_outputformat' => 'Vybraný formát výstupu neexistuje!',
     'search_oldquery' => 'Tento dotaz vypršel. Opakujte vyhledávání.',
+    'search_invalid_cache_list' => 'The selected cache list is invalid.',
     'search_locnocoord' => 'No coordinates are available for the selected location.',
     'search_citynotfound' => 'Poloha nebyla nalezena.',
     'searchplugin_error' => 'Chyba při hledání trasového bodu',
