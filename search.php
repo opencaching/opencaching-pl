@@ -909,20 +909,23 @@ if (!$loggedUser) {
                 {
                     if (isset($_REQUEST['SearchCacheID']))
                     {
-                        $cache_bylist = $_REQUEST['SearchCacheID'];
-                    } else
-                    if (isset($options['cache_ids'])){
-                        foreach($options['cache_ids'] as $key=>$val ){
-                            $options['cache_ids'][$key] = XDb::xEscape($val);
+                        $requestedCacheIds = $_REQUEST['SearchCacheID'];
+                        if (!is_string($requestedCacheIds) || preg_match('/\A[0-9]+(?:,[0-9]+)*\z/', $requestedCacheIds) !== 1)
+                        {
+                            tpl_errorMsg('search', tr('search_invalid_cache_list'));
                         }
-                        $cache_bylist = implode(',', $options['cache_ids']);
+                        $cacheIds = explode(',', $requestedCacheIds);
+                    } else
+                    if (isset($options['cache_ids']) && is_array($options['cache_ids'])){
+                        $cacheIds = $options['cache_ids'];
                     } else
                     if (empty(PrintList::GetContent())) {
-                        $cache_bylist = -1;
+                        $cacheIds = array();
                     } else {
-                        $cache_bylist = implode(",", PrintList::GetContent());
+                        $cacheIds = array_values(PrintList::GetContent());
                     }
 
+                    $cache_bylist = count($cacheIds) > 0 ? implode(',', array_map('intval', $cacheIds)) : '-1';
                     $sql_select[] = '`caches`.`cache_id` `cache_id`';
                     $sql_from[] = '`caches`';
                     $sql_where[] = '`caches`.`cache_id` IN ('. $cache_bylist .')';
